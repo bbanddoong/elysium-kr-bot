@@ -3,6 +3,7 @@
 Elysium 한국 커뮤니티 텔레그램 공지방([공지방](https://t.me/elysium_KR) · [채팅방](https://t.me/elysium_KR_Chat)) 운영을 돕는 봇 모음입니다.
 Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고, 프로젝트별 값은 모두 `project.json`과 `STYLE.md`에 있습니다.
 모든 것은 **GitHub Actions**에서 돌아가고, 관리자는 **텔레그램 봇 DM**에서 버튼으로 승인만 합니다.
+Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `"x_posting": false`). X 키는 트렌드 검색·계정 추적·X 링크 읽기에만 씁니다.
 
 ---
 
@@ -10,16 +11,16 @@ Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고
 
 | 기능 | 언제 | 관리자 DM에 오는 것 |
 |---|---|---|
-| **공지방 → X 미러** | 공지방에 글이 올라오면 | "X에 올릴까요?" + [✅ X에 게시] [❌ 건너뛰기] |
+| **공지방 → X 미러** (`x_posting`이 true일 때만, 지금은 꺼짐) | 공지방에 글이 올라오면 | "X에 올릴까요?" + [✅ X에 게시] [❌ 건너뛰기] |
 | **링크로 초안 쓰기** | DM에 X·웹사이트 링크(또는 공지 캡처)를 보내면 | 공지방 스타일 초안 + [📤 공지방에 게시] [❌ 건너뛰기] |
 | **트렌드 리포트** | 6시간마다 (한국 09·15·21·03시) | X 화제글 중 1차 소식 초안 (없으면 제일 나은 1건) |
 | **계정 추적** | 10분마다 | 지정한 X 계정의 새 원글 초안 |
 | **텔레그램 채널 추적** | 10분마다 | 지정한 공개 채널의 새 공지 초안 (사진·영상 포함, 지금은 없음) |
 
-흐름: **초안 → [📤 공지방에 게시] → 공지방에 그대로 복사 → "X에 올릴까요?" → [✅ X에 게시]**
+흐름: **초안 → [📤 공지방에 게시] → 공지방에 그대로 복사** (`x_posting`이 true면 이어서 "X에 올릴까요?" → [✅ X에 게시])
 버튼을 누른 메시지는 DM에서 자동으로 지워집니다. 실패하면 메시지가 남고 다시 누르면 재시도합니다.
 
-### X에 올릴 때
+### X에 올릴 때 (`x_posting`이 true일 때만)
 - 공지 끝 푸터(`Elysium_KR` / 공지방 | 채팅방 …)는 빼고 올립니다
 - 마지막 X 링크는 **인용 트윗**으로 바꿔 링크 요금을 피합니다 (거부되면 링크 포함으로 다시 시도)
 - 사진(최대 4장) 또는 GIF·영상 1개를 첨부합니다
@@ -81,7 +82,7 @@ Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고
 | `TELEGRAM_BOT_TOKEN` | @BotFather 봇 토큰 |
 | `TELEGRAM_CHAT_ID` | 공지방 (`@채널아이디` 또는 `-100…`) |
 | `TELEGRAM_ADMIN_ID` | 관리자 텔레그램 숫자 ID (봇에게 `/start` 보내면 알려줌) |
-| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | X 개발자 콘솔 (Read and write, 크레딧 충전 필요) |
+| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | X 개발자 콘솔. 트렌드 검색·계정 추적·X 링크 읽기에 필요 (검색은 유료 요금제·크레딧 필요). X 게시를 끄면 Read 권한으로 충분하고, 켜면 Read and write |
 | `ANTHROPIC_API_KEY` | Claude API 키 |
 
 ### 프로젝트 설정 (`project.json`)
@@ -96,6 +97,7 @@ Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고
 | `watch_accounts` | `Kinetiq_xyz`, `0xOmnia` | 새 원글을 추적할 X 계정. `"계정:kw"`는 관련 글만 |
 | `watch_tg_channels` | (없음) | 새 글을 추적할 텔레그램 공개 채널 아이디 (복사 제한 채널은 불가) |
 | `footer_name` | `Elysium_KR` | 푸터 첫 줄. DM 고정 푸터를 알아보는 표시 |
+| `x_posting` | `false` | true면 공지방 글마다 "X에 올릴까요?" 승인 요청을 보냄. false면 텔레그램에만 게시 |
 | `footer_links` | 공지방, 채팅방 | 기본 푸터 둘째 줄의 [글자, 링크]. 앞의 두 글자가 든 줄을 푸터로 보고 X에는 빼고 올림 |
 
 ### Variables (Settings → Secrets and variables → Actions → Variables, 모두 선택)
@@ -126,7 +128,7 @@ Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고
 ### 2. 프로젝트에 맞게 바꿀 곳
 | 파일 | 바꿀 것 |
 |---|---|
-| `project.json` | 이름, 공지방 이름, 검색 키워드, 관련 키워드, 추적 계정·채널, 푸터 이름·링크 |
+| `project.json` | 이름, 공지방 이름, 검색 키워드, 관련 키워드, 추적 계정·채널, X 게시 여부, 푸터 이름·링크 |
 | `STYLE.md` | 공지방 스타일·예시 (가장 중요) |
 
 트렌드 실행 시각은 `trends.yml`의 cron과 `bot.py`의 `SCHEDULES`가 같아야 합니다 (지금은 한국 09·15·21·03시).

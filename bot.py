@@ -5,6 +5,7 @@ long polling 하면서 바로바로 반응한다.
 
 1. 채널에 새 공지가 올라오면 관리자 DM으로 원문을 전달하고 [게시]/[건너뛰기] 버튼을 보낸다.
 2. 관리자가 [게시]를 누르면 그 공지를 X에 올린다.
+   (project.json의 x_posting이 false면 1·2는 하지 않고, 공지방 게시까지만 한다)
 
 처리한 업데이트는 텔레그램 offset으로 확인하므로 별도의 상태 저장이 필요 없다.
 버튼에는 채널 메시지 번호만 담고, 게시할 때 원문을 다시 가져와 쓴다.
@@ -444,6 +445,8 @@ def handle_publish(cq, action, ids):
     toast(cq, "✅ 공지방에 게시했습니다")
     delete_dm(preview)
     print(f"  ✓ 공지방 게시: #{first}")
+    if not project.X_POSTING:  # 텔레그램에만 게시하는 프로젝트
+        return True
     # 이어서 X 게시 승인 요청
     ask_approval([{"message_id": p["message_id"], "chat": {"id": channel["id"]}} for p in posted])
     return True
@@ -474,6 +477,10 @@ def handle_callback(cq, auth):
 
     if action == "no":
         toast(cq, "건너뛰었습니다")
+        delete_dm(request)
+        return True
+    if not project.X_POSTING or auth is None:  # 설정을 바꾸기 전에 남은 버튼
+        toast(cq, "X 게시가 꺼져 있습니다 (project.json의 x_posting)")
         delete_dm(request)
         return True
 
@@ -851,6 +858,8 @@ def process(updates, auth):
     for uid, kind, payload in items:
         if kind == "post" and any(m["message_id"] in PUBLISHED for m in payload):
             pass  # 봇이 방금 직접 올린 글 (승인 요청은 이미 보냄)
+        elif kind == "post" and not project.X_POSTING:
+            pass  # X 게시를 끈 프로젝트: 공지방 글은 그대로 두고 승인 요청을 보내지 않는다
         elif kind == "post" and has_content(payload):
             if not TG_ADMIN_ID:
                 print(f"[새 공지 #{payload[0]['message_id']}] TELEGRAM_ADMIN_ID가 없어 건너뜀")
@@ -892,7 +901,8 @@ def process(updates, auth):
 
 
 def main():
-    auth = None if DRY_RUN else x_auth()
+    # X 게시용 인증. 게시를 끄면 만들지 않는다 (읽기는 trends.x_get이 따로 인증)
+    auth = None if DRY_RUN or not project.X_POSTING else x_auth()
     deadline = time.time() + RUN_SECS
     offset, failed, first = None, False, True
     while True:

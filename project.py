@@ -10,6 +10,8 @@ project.json 항목
 - watch_accounts    : 새 글을 추적할 X 계정. "계정:kw"는 관련 글만 (예전 표기 ":hype"도 같은 뜻)
 - watch_tg_channels : 새 글을 추적할 텔레그램 공개 채널 아이디
 - footer_name       : 공지 푸터 첫 줄의 이름. DM 고정 푸터를 알아보는 표시이기도 하다
+- x_posting         : true면 공지방 글을 X에도 올릴지 관리자에게 묻는다. false면 텔레그램에만 게시
+                      (X 키는 트렌드 검색·계정 추적·X 링크 읽기에 계속 쓰인다)
 - footer_links      : [글자, 링크] 목록. 푸터 둘째 줄 "공지방 | 채팅방 | X"가 된다.
                       앞의 두 글자(예: 공지방, 채팅방)가 들어간 줄을 푸터로 보고 X에는 빼고 올린다
 
@@ -28,6 +30,8 @@ COMMUNITY = CONFIG.get("community_name") or f"{NAME} 커뮤니티"
 CHANNEL = CONFIG.get("channel_name") or f"{NAME} 공지방"
 FOOTER_NAME = CONFIG["footer_name"]
 FOOTER_LINKS = [(label, url) for label, url in CONFIG.get("footer_links", [])]
+# 예전 저장소처럼 항목이 없으면 X 게시를 켠 것으로 본다
+X_POSTING = bool(CONFIG.get("x_posting", True))
 
 
 def _query_term(k):

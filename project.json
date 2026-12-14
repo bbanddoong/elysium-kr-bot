@@ -13,6 +13,8 @@
   "watch_accounts": ["Kinetiq_xyz", "0xOmnia"],
   "watch_tg_channels": [],
 
+  "x_posting": false,
+
   "footer_name": "Elysium_KR",
   "footer_links": [
     ["공지방", "https://t.me/elysium_KR"],
