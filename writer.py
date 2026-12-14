@@ -12,12 +12,13 @@ import re
 import anthropic
 import requests
 
+import project
 import trends
 
 X_STATUS_RE = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/\w+/status/(\d+)")
 URL_RE = re.compile(r"https?://[^\s)>\]]+")
 
-WRITE_SYSTEM = f"""당신은 Hyperliquid 한국 커뮤니티 텔레그램 공지 채널 'Hyperliquid_한국지부 공지방'의 에디터입니다.
+WRITE_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{project.CHANNEL}'의 에디터입니다.
 관리자가 DM으로 보낸 자료(X 글, 웹페이지 링크, 메모)로 공지 초안을 하나 씁니다.
 - 아래 스타일 가이드를 그대로 따릅니다: 제목 → 본문 → 레퍼런스 링크. 푸터는 쓰지 않습니다 (자동으로 붙음).
 - 웹페이지 링크는 web_fetch 도구로 직접 읽고, X 글은 함께 주어진 본문·이미지·인용 원문을 읽습니다.
