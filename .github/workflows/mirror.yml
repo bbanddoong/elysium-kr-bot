@@ -1,0 +1,56 @@
+name: Telegram → X mirror
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"  # 다음 실행을 항상 대기열에 올려 두기 위한 것 (GitHub 사정으로 늦어질 수 있음)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "테스트 모드 (X에 올리지 않고 로그로만 확인)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write  # 계정 추적 상태(watch-state 브랜치) 저장
+  actions: write  # 실행이 끝날 때 다음 실행을 스스로 시작하기 위해
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      # GitHub 예약 실행은 한 시간에 한 번꼴로만 와서 그 사이 봇이 멈춘다.
+      # 시작하자마자 다음 실행을 걸어 두면, 대기열에서 기다리다가 이번 실행이 끝나는 즉시 이어받는다
+      # (같은 concurrency 그룹이라 대기 중인 실행은 하나만 유지됨).
+      - name: Queue next run
+        if: ${{ !inputs.dry_run }}
+        run: gh workflow run mirror.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" -f dry_run=false
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python bot.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_MAX_WEIGHT: ${{ vars.X_MAX_WEIGHT || '25000' }}  # Premium 계정 기준. 일반 계정이면 Variables에 280
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # DM으로 보낸 링크로 공지 초안 쓰기
+          GH_TOKEN: ${{ github.token }}  # 트렌드·성적표를 시간 맞춰 실행시키기 위해
+          WATCH_ACCOUNTS: "HyperliquidX,tradexyz,Crypto_McKenna:hype,HyperliquidPC,_stevenhl"  # 새 글을 추적할 X 계정 (쉼표로 여러 개, ":hype"는 Hyperliquid 관련 글만)
+          WATCH_TG_CHANNELS: "hyperliquid_announcements"  # 새 글을 추적할 텔레그램 공개 채널 (복사 제한 채널은 미리보기가 막혀 불가)
+          WATCH_TESTNET: "true"  # 테스트넷 새 무기한 선물·HIP-3 배포자 알림
+          RUN_SECS: "3300"  # 한 번 실행되면 55분간 대기하며 바로 반응. 끝나면 대기 중인 다음 실행이 이어받음

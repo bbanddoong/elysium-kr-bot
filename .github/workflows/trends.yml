@@ -1,0 +1,85 @@
+name: Hyperliquid trends report
+
+on:
+  schedule:
+    - cron: "0 0,6,12,18 * * *"  # 한국 시간 오전 9시, 오후 3시, 오후 9시, 새벽 3시 (GitHub 사정으로 늦어질 수 있음)
+  workflow_dispatch:
+    inputs:
+      best_one:
+        description: "기준을 완화해 지금 제일 나은 글 1개만 받기"
+        type: boolean
+        default: false
+      dry_run:
+        description: "테스트 모드 (X 검색·요약은 하지만 DM은 보내지 않고 로그로만 확인)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read  # 중복 실행 확인용  # 제안 기록(history.json)을 trends-state 브랜치에 저장
+
+concurrency:
+  group: trends
+  cancel-in-progress: false
+
+jobs:
+  # 봇이 이미 시간 맞춰 실행시켰으면, 늦게 도착한 GitHub 예약 실행은 건너뛴다 (중복 초안 방지)
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            since=$(date -u -d '-300 min' +%FT%TZ)  # 지난 실행 주기 안에 이미 돌았으면 늦게 온 예약 실행은 건너뜀
+            n=$(gh run list -R "${{ github.repository }}" -w "trends.yml" --created ">=$since" \
+                --json databaseId --jq '[.[] | select(.databaseId != ${{ github.run_id }})] | length' 2>/dev/null || echo 0)
+            [ "${n:-0}" -gt 0 ] && skip=true
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+  trends:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Load proposal history
+        run: |
+          git fetch -q --depth=1 origin trends-state && git show origin/trends-state:history.json > history.json \
+            || echo "[]" > history.json
+      - run: python trends.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TRENDS_FETCH_COUNT: ${{ vars.TRENDS_FETCH_COUNT || '50' }}  # 한 번에 가져올 X 글 수 (비용 = 글 수 × 약 7원)
+          TRENDS_WINDOW_HOURS: "6"  # cron 간격과 같게 (겹치거나 빠지는 시간 없이)
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          TRENDS_BEST_ONE: ${{ inputs.best_one && '1' || '' }}
+      - name: Save proposal history
+        if: ${{ !inputs.dry_run }}
+        run: |
+          cp history.json "$RUNNER_TEMP/history.json"
+          git config user.name "trends-bot"
+          git config user.email "trends-bot@users.noreply.github.com"
+          git checkout -q --orphan trends-state
+          git rm -rq --cached .
+          cp "$RUNNER_TEMP/history.json" history.json
+          git add -f history.json
+          git commit -qm "trends history $(date -u +%FT%TZ)"
+          git push -qf origin trends-state
