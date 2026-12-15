@@ -42,6 +42,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}  # X 읽기 (트렌드 검색·계정 추적·X 링크 읽기)
+          # 아래 4개는 X에 게시할 때만 필요 (project.json의 x_posting이 true일 때). 없어도 됨
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
@@ -49,8 +51,9 @@ jobs:
           X_MAX_WEIGHT: ${{ vars.X_MAX_WEIGHT || '25000' }}  # Premium 계정 기준. 일반 계정이면 Variables에 280
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # DM으로 보낸 링크로 공지 초안 쓰기
-          GH_TOKEN: ${{ github.token }}  # 트렌드·성적표를 시간 맞춰 실행시키기 위해
-          WATCH_ACCOUNTS: "HyperliquidX,tradexyz,Crypto_McKenna:hype,HyperliquidPC,_stevenhl"  # 새 글을 추적할 X 계정 (쉼표로 여러 개, ":hype"는 Hyperliquid 관련 글만)
-          WATCH_TG_CHANNELS: "hyperliquid_announcements"  # 새 글을 추적할 텔레그램 공개 채널 (복사 제한 채널은 미리보기가 막혀 불가)
-          WATCH_TESTNET: "true"  # 테스트넷 새 무기한 선물·HIP-3 배포자 알림
+          GH_TOKEN: ${{ github.token }}  # 트렌드 리포트를 시간 맞춰 실행시키기 위해
+          # 추적할 X 계정·텔레그램 채널은 project.json(watch_accounts, watch_tg_channels)에서 바꾼다.
+          # 임시로 바꾸고 싶으면 Variables에 WATCH_ACCOUNTS / WATCH_TG_CHANNELS (쉼표로 구분)를 넣으면 그 값이 우선한다.
+          WATCH_ACCOUNTS: ${{ vars.WATCH_ACCOUNTS }}
+          WATCH_TG_CHANNELS: ${{ vars.WATCH_TG_CHANNELS }}
           RUN_SECS: "3300"  # 한 번 실행되면 55분간 대기하며 바로 반응. 끝나면 대기 중인 다음 실행이 이어받음

@@ -1,7 +1,7 @@
-"""X에서 Hyperliquid 화제글을 모아 관리자 텔레그램 DM으로 트렌드 리포트를 보낸다.
+"""X에서 프로젝트(project.json) 화제글을 모아 관리자 텔레그램 DM으로 트렌드 리포트를 보낸다.
 
 GitHub Actions에서 6시간마다 실행된다.
-1. X 최근 검색으로 지난 6시간의 Hyperliquid 관련 글을 가져온다 (가져온 글 수만큼 X 요금 발생).
+1. X 최근 검색으로 지난 6시간의 프로젝트 관련 글을 가져온다 (가져온 글 수만큼 X 요금 발생).
 2. 반응(좋아요·리포스트·조회수)으로 순위를 매겨 상위 후보를 고른다.
 3. Claude가 그중 Top 5를 골라 한국어로 요약하고, 소식마다 공지방 스타일(STYLE.md)의 초안을 쓴다.
 4. 관리자 DM으로 보낸다: 요약 목록 1개 + 소식마다 원문 사진·영상을 붙인 초안 미리보기.
@@ -19,14 +19,15 @@ import anthropic
 import requests
 from requests_oauthlib import OAuth1
 
+import project
+
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_ADMIN_ID = os.environ["TELEGRAM_ADMIN_ID"].strip()
 DRY_RUN = os.environ.get("DRY_RUN", "").strip().lower() in ("1", "true", "yes")
 # 한 번에 가져올 글 수 (10~100). 글 1개마다 X 읽기 요금이 붙는다.
 FETCH_COUNT = int(os.environ.get("TRENDS_FETCH_COUNT") or 50)
 WINDOW_HOURS = int(os.environ.get("TRENDS_WINDOW_HOURS") or 6)
-QUERY = os.environ.get("TRENDS_QUERY") or (
-    "(Hyperliquid OR HyperEVM OR HyperCore OR $HYPE OR \"HIP-3\" OR HIP3) -is:retweet -is:reply")
+QUERY = project.TRENDS_QUERY  # project.json의 trend_keywords (TRENDS_QUERY 환경변수가 있으면 그 값)
 # 관리자가 "지금 제일 나은 것 하나"를 요청할 때: 엄격한 기준 대신 후보 중 최선 1개를 반드시 고른다
 BEST_ONE = os.environ.get("TRENDS_BEST_ONE", "").strip().lower() in ("1", "true", "yes")
 TOP_N = 1 if BEST_ONE else 5
@@ -39,10 +40,9 @@ STYLE = (Path(__file__).parent / "STYLE.md").read_text(encoding="utf-8")
 # 푸터는 관리자 DM에 고정된 메시지를 그대로 쓴다. 공지방 푸터의 로고는 커스텀 이모지라
 # 글자로는 재현이 안 되고, 고정 메시지의 서식 정보(entities)를 복사해야 그대로 나온다.
 # 고정 메시지가 없을 때만 아래 기본 푸터를 쓴다.
-DEFAULT_FOOTER = "🌧Hyperliquid_KR\n공지방 | 채팅방 | X"
-DEFAULT_FOOTER_LINKS = [("공지방", "https://t.me/Hyperliquid_KR_announce"),
-                        ("채팅방", "https://t.me/Hyperliquid_KR"),
-                        (" X", "https://x.com/Hyperliquid_KR")]
+# 기본 푸터와 링크는 project.json의 footer_name, footer_links로 만든다.
+DEFAULT_FOOTER = project.DEFAULT_FOOTER
+DEFAULT_FOOTER_LINKS = project.FOOTER_LINKS
 
 KST = timezone(timedelta(hours=9))
 
@@ -93,9 +93,29 @@ def tg_send(text, html_mode=False):
 
 # ---------------------------------------------------------------- X 검색
 
+X_OAUTH1_KEYS = ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET")
+
+
+class BearerAuth(requests.auth.AuthBase):
+    """X 앱 전용 인증 (Bearer Token). 읽기(검색·타임라인·글 조회)만 하면 이것으로 충분하다."""
+
+    def __init__(self, token):
+        self.token = token
+
+    def __call__(self, r):
+        r.headers["Authorization"] = f"Bearer {self.token}"
+        return r
+
+
 def x_auth():
-    return OAuth1(os.environ["X_API_KEY"], os.environ["X_API_SECRET"],
-                  os.environ["X_ACCESS_TOKEN"], os.environ["X_ACCESS_TOKEN_SECRET"])
+    """X 읽기용 인증. X_BEARER_TOKEN이 있으면 그것을 쓰고,
+    없으면 예전처럼 OAuth 1.0a 키 4개(X_API_KEY 등)로 읽는다."""
+    token = os.environ.get("X_BEARER_TOKEN", "").strip()
+    if token:
+        return BearerAuth(token)
+    if all(os.environ.get(k) for k in X_OAUTH1_KEYS):
+        return OAuth1(*(os.environ[k] for k in X_OAUTH1_KEYS))
+    raise RuntimeError("X 읽기 키가 없습니다. Secrets에 X_BEARER_TOKEN을 넣어 주세요.")
 
 
 def x_get(path, params):
@@ -178,11 +198,11 @@ def score(p):
 
 # ---------------------------------------------------------------- Claude: 고르기 → 초안 쓰기
 
-SELECT_SYSTEM = f"""당신은 Hyperliquid 한국 커뮤니티 텔레그램 공지 채널 'Hyperliquid_한국지부 공지방'의 에디터를 돕습니다.
-X에서 모은 Hyperliquid 관련 글 후보 중 공지방에 올릴 만한 소식을 최대 {TOP_N}개 고릅니다. 기준은 엄격하게 적용합니다.
+SELECT_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{project.CHANNEL}'의 에디터를 돕습니다.
+X에서 모은 {project.NAME} 관련 글 후보 중 공지방에 올릴 만한 소식을 최대 {TOP_N}개 고릅니다. 기준은 엄격하게 적용합니다.
 
 우선 고를 것 (1차 소식)
-- Hyperliquid·생태계 팀의 공식 발표: 업데이트, 출시, 상장, 파트너십, 연동
+- {project.NAME}·생태계 팀의 공식 발표: 업데이트, 출시, 상장, 파트너십, 연동
 - 새로 확인된 사실이나 기록: 지표 신기록, 주요 기관·기업의 참여, 규제 관련 진전
 
 고르지 말 것
@@ -195,7 +215,7 @@ X에서 모은 Hyperliquid 관련 글 후보 중 공지방에 올릴 만한 소�
 기준에 맞는 글이 적으면 적게, 없으면 items를 비웁니다. 억지로 채우지 않습니다.
 각 글을 한국어 1~2문장으로 요약합니다 (summary_ko, 에디터가 훑어보기용)."""
 
-DRAFT_SYSTEM = f"""당신은 Hyperliquid 한국 커뮤니티 텔레그램 공지 채널 'Hyperliquid_한국지부 공지방'의 에디터입니다.
+DRAFT_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{project.CHANNEL}'의 에디터입니다.
 각 X 글(본문, 첨부 이미지, 인용한 원문 포함)을 읽고 아래 스타일 가이드를 그대로 따른 공지 초안을 씁니다.
 - 제목 → 본문 → 레퍼런스 링크(해당 글의 URL) 순서이며, 푸터는 쓰지 않습니다 (자동으로 붙음).
 - 이미지 속 글자·표·차트 내용과 인용 원문까지 읽고, 스타일 가이드의 분량대로 간결하게 핵심만 담습니다.
@@ -323,7 +343,7 @@ def load_footer():
         print(f"  고정 메시지 읽기 실패: {e}")
         pinned = {}
     text = pinned.get("text") or pinned.get("caption") or ""
-    if "Hyperliquid_KR" in text:
+    if project.FOOTER_NAME in text:
         return text.strip(), pinned.get("entities") or pinned.get("caption_entities") or []
     print("  ! DM에 고정된 푸터가 없어 기본 푸터를 씁니다")
     ents = []
@@ -454,7 +474,7 @@ def main():
         posts = fetch_posts()
         print(f"X에서 {len(posts)}개 가져옴")
         if not posts:
-            tg_send(f"📭 Hyperliquid 트렌드 ({now}): 새 소식 없음")
+            tg_send(f"📭 {project.NAME} 트렌드 ({now}): 새 소식 없음")
             return
         history = load_history()
         fresh = drop_seen(posts, history)
@@ -467,7 +487,7 @@ def main():
             selected = select(candidates, history, best_one=True)
         drafts = write_drafts([p for _, p in selected]) if selected else {}
     except Exception as e:
-        tg_send(f"⚠️ Hyperliquid 트렌드 리포트 실패 ({now})\n\n{str(e)[:800]}")
+        tg_send(f"⚠️ {project.NAME} 트렌드 리포트 실패 ({now})\n\n{str(e)[:800]}")
         raise
 
     # 요약 목록 없이 소식별 초안 미리보기만 보낸다
@@ -475,7 +495,7 @@ def main():
     for summary, p in selected:
         print(f"  - {summary} ({p['url']})")
     if not picked:  # 리포트가 돌았다는 것만 짧게 알린다
-        tg_send(f"📭 Hyperliquid 트렌드 ({now}): 새 소식 없음")
+        tg_send(f"📭 {project.NAME} 트렌드 ({now}): 새 소식 없음")
     footer = load_footer() if picked else None
     results = {}  # 초안별 전송 결과 (history.json에 남겨 로그 없이도 확인할 수 있게)
     for draft, p in picked:

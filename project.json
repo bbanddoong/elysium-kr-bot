@@ -1,0 +1,23 @@
+{
+  "_설명": "프로젝트마다 바꾸는 값은 이 파일과 STYLE.md에만 있습니다. 코드는 고치지 않아도 됩니다.",
+
+  "project_name": "Elysium",
+  "community_name": "Elysium 한국 커뮤니티",
+  "channel_name": "Elysium_KR 공지방",
+
+  "trend_keywords": ["Elysium", "$KNTQ", "Kinetiq"],
+  "trends_query": "",
+
+  "related_keywords": ["Elysium", "$KNTQ", "Kinetiq"],
+
+  "watch_accounts": ["Kinetiq_xyz", "0xOmnia"],
+  "watch_tg_channels": [],
+
+  "x_posting": false,
+
+  "footer_name": "Elysium_KR",
+  "footer_links": [
+    ["공지방", "https://t.me/elysium_KR"],
+    ["채팅방", "https://t.me/elysium_KR_Chat"]
+  ]
+}

@@ -1,4 +1,4 @@
-name: Hyperliquid trends report
+name: Trends report
 
 on:
   schedule:
@@ -16,7 +16,7 @@ on:
 
 permissions:
   contents: write
-  actions: read  # 중복 실행 확인용  # 제안 기록(history.json)을 trends-state 브랜치에 저장
+  actions: read  # 중복 실행 확인용 (contents: write는 제안 기록 history.json을 trends-state 브랜치에 저장하기 위해)
 
 concurrency:
   group: trends
@@ -62,6 +62,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}  # X 읽기 (트렌드 검색·계정 추적·X 링크 읽기)
+          # 아래 4개는 X에 게시할 때만 필요 (project.json의 x_posting이 true일 때). 없어도 됨
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
@@ -69,6 +71,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TRENDS_FETCH_COUNT: ${{ vars.TRENDS_FETCH_COUNT || '50' }}  # 한 번에 가져올 X 글 수 (비용 = 글 수 × 약 7원)
           TRENDS_WINDOW_HOURS: "6"  # cron 간격과 같게 (겹치거나 빠지는 시간 없이)
+          TRENDS_QUERY: ${{ vars.TRENDS_QUERY }}  # 비우면 project.json의 trend_keywords로 검색
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           TRENDS_BEST_ONE: ${{ inputs.best_one && '1' || '' }}
       - name: Save proposal history

@@ -5,6 +5,7 @@ long polling 하면서 바로바로 반응한다.
 
 1. 채널에 새 공지가 올라오면 관리자 DM으로 원문을 전달하고 [게시]/[건너뛰기] 버튼을 보낸다.
 2. 관리자가 [게시]를 누르면 그 공지를 X에 올린다.
+   (project.json의 x_posting이 false면 1·2는 하지 않고, 공지방 게시까지만 한다)
 
 처리한 업데이트는 텔레그램 offset으로 확인하므로 별도의 상태 저장이 필요 없다.
 버튼에는 채널 메시지 번호만 담고, 게시할 때 원문을 다시 가져와 쓴다.
@@ -21,6 +22,8 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 from requests_oauthlib import OAuth1
+
+import project
 
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT_ID = re.sub(r"^(https?://)?t\.me/", "@", os.environ["TELEGRAM_CHAT_ID"].strip())
@@ -117,10 +120,8 @@ def post_text(msg):
     return ""
 
 
-# 공지방 글 끝의 커뮤니티 링크 푸터. X에는 빼고 올린다.
-#   🌧Hyperliquid_KR
-#   공지방 | 채팅방 | X        (숨은 링크가 펼쳐지면 '공지방 (https://t.me/...) | ...')
-FOOTER_RE = re.compile(r"\s*(?:\n[^\n]*Hyperliquid_KR[^\n]*)?\n[^\n]*공지방[^\n]*채팅방[^\n]*\s*$")
+# 공지방 글 끝의 커뮤니티 링크 푸터. X에는 빼고 올린다 (모양은 project.json의 footer_name, footer_links).
+FOOTER_RE = project.FOOTER_RE
 
 
 def strip_footer(text):
@@ -134,6 +135,8 @@ def has_content(msgs):
 # ---------------------------------------------------------------- X
 
 def x_auth():
+    """X 게시용 인증 (x_posting이 true일 때만). 게시는 사용자 인증이 필요해 OAuth 1.0a 키 4개를 쓴다.
+    X 읽기는 trends.x_auth가 X_BEARER_TOKEN으로 따로 인증한다."""
     return OAuth1(
         os.environ["X_API_KEY"],
         os.environ["X_API_SECRET"],
@@ -444,6 +447,8 @@ def handle_publish(cq, action, ids):
     toast(cq, "✅ 공지방에 게시했습니다")
     delete_dm(preview)
     print(f"  ✓ 공지방 게시: #{first}")
+    if not project.X_POSTING:  # 텔레그램에만 게시하는 프로젝트
+        return True
     # 이어서 X 게시 승인 요청
     ask_approval([{"message_id": p["message_id"], "chat": {"id": channel["id"]}} for p in posted])
     return True
@@ -474,6 +479,10 @@ def handle_callback(cq, auth):
 
     if action == "no":
         toast(cq, "건너뛰었습니다")
+        delete_dm(request)
+        return True
+    if not project.X_POSTING or auth is None:  # 설정을 바꾸기 전에 남은 버튼
+        toast(cq, "X 게시가 꺼져 있습니다 (project.json의 x_posting)")
         delete_dm(request)
         return True
 
@@ -524,7 +533,7 @@ def status_report():
             if not pinned:
                 lines.append("• DM 고정 푸터: 고정된 메시지 없음 ❌\n"
                              "  → 푸터 메시지를 이 대화에 보내고, 그 메시지에 답장으로 /footer 를 보내 주세요")
-            elif "Hyperliquid_KR" not in ptext:
+            elif project.FOOTER_NAME not in ptext:
                 lines.append(f"• DM 고정 푸터: 고정된 메시지가 푸터가 아님 ❌ (\"{ptext[:30]}…\")\n"
                              "  → 푸터 메시지에 답장으로 /footer 를 보내 주세요")
             else:
@@ -533,9 +542,18 @@ def status_report():
                              f"{sum(e['type'] == 'text_link' for e in ents)}개)")
         except Exception as e:
             lines.append(f"• DM 고정 푸터: 확인 실패 ({e})")
-    x_keys = ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"]
-    missing = [k for k in x_keys if not os.environ.get(k)]
-    lines.append("• X 키 4개 ✅" if not missing else f"• X 키 없음 ❌: {', '.join(missing)}")
+    oauth1 = ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"]
+    if os.environ.get("X_BEARER_TOKEN", "").strip():
+        lines.append("• X 읽기 키(X_BEARER_TOKEN) ✅")
+    elif all(os.environ.get(k) for k in oauth1):
+        lines.append("• X 읽기 키: X_BEARER_TOKEN 없음, OAuth 1.0a 키 4개로 읽음 ✅")
+    else:
+        lines.append("• X 읽기 키 없음 ❌: X_BEARER_TOKEN을 Secrets에 넣어 주세요")
+    if project.X_POSTING:
+        missing = [k for k in oauth1 if not os.environ.get(k)]
+        lines.append("• X 게시 키 4개 ✅" if not missing else f"• X 게시 키 없음 ❌: {', '.join(missing)}")
+    else:
+        lines.append("• X 게시: 꺼짐 (project.json의 x_posting), 게시 키 필요 없음")
     return "\n".join(lines)
 
 
@@ -555,7 +573,8 @@ def set_footer(msg):
         tg_quiet("sendMessage", chat_id=chat, text=f"⚠️ 고정 실패: {e}")
         return
     n = sum(e["type"] == "custom_emoji" for e in ents)
-    warn = "" if "Hyperliquid_KR" in ftext else "\n⚠️ 메시지에 'Hyperliquid_KR'이 없어 푸터로 인식되지 않습니다."
+    warn = "" if project.FOOTER_NAME in ftext else \
+        f"\n⚠️ 메시지에 '{project.FOOTER_NAME}'이 없어 푸터로 인식되지 않습니다 (project.json의 footer_name)."
     tg_quiet("sendMessage", chat_id=chat, reply_to_message_id=target["message_id"],
              text=f"📌 이 메시지를 푸터로 고정했습니다 (커스텀 이모지 {n}개, 링크 "
                   f"{sum(e['type'] == 'text_link' for e in ents)}개).\n다음 트렌드 리포트부터 이 푸터가 붙습니다.{warn}")
@@ -609,7 +628,6 @@ def handle_dm(msg):
 # (워크플로, UTC 시, 분) — 한국 시간 = UTC + 9
 SCHEDULES = [
     ("trends.yml", 0, 0), ("trends.yml", 6, 0), ("trends.yml", 12, 0), ("trends.yml", 18, 0),
-    ("scorecard.yml", 13, 30),
 ]
 SCHEDULE_WINDOW = timedelta(minutes=50)  # 이 시간 안에 이미 실행된 게 없으면 실행시킨다
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")
@@ -649,13 +667,14 @@ def run_due_workflows(now=None):
 # ---------------------------------------------------------------- 계정 추적
 
 # 이 계정들의 새 원글(답글·리포스트 제외)을 10분마다 확인해, 공지방 스타일 초안을 버튼과 함께 DM으로 보낸다.
-# "계정" 또는 "계정:hype" (Hyperliquid 관련 글만 가져오기)
-_WATCH = [a.strip().lstrip("@").split(":") for a in os.environ.get("WATCH_ACCOUNTS", "").split(",") if a.strip()]
+# 목록은 project.json의 watch_accounts (WATCH_ACCOUNTS 환경변수가 있으면 그 값).
+# "계정" 또는 "계정:kw" (project.json의 related_keywords가 들어간 글만 가져오기, 예전 표기 ":hype"도 같음)
+_WATCH = [a.strip().lstrip("@").split(":") for a in project.WATCH_ACCOUNTS]
 WATCH_ACCOUNTS = [w[0] for w in _WATCH]
-WATCH_HYPE_ONLY = {w[0] for w in _WATCH if len(w) > 1 and w[1].lower() == "hype"}
-HYPE_RE = re.compile(r"\$HYPE\b|\bHYPE\b|(?i:hyperliquid|\bHIP-?\d|hyperevm|hypercore|하이퍼리퀴드)")
-# 텔레그램 공개 채널도 웹 미리보기(t.me/s/채널)로 새 글을 확인한다
-WATCH_TG_CHANNELS = [c.strip().lstrip("@") for c in os.environ.get("WATCH_TG_CHANNELS", "").split(",") if c.strip()]
+WATCH_RELATED_ONLY = {w[0] for w in _WATCH if len(w) > 1 and w[1].strip()}
+RELATED_RE = project.RELATED_RE
+# 텔레그램 공개 채널도 웹 미리보기(t.me/s/채널)로 새 글을 확인한다 (project.json의 watch_tg_channels)
+WATCH_TG_CHANNELS = [c.lstrip("@") for c in project.WATCH_TG_CHANNELS]
 WATCH_EVERY = 600
 WATCH_BRANCH, WATCH_FILE = "watch-state", "watch.json"  # 마지막으로 본 글 번호 (봇 실행이 바뀌어도 이어지게)
 _watch_next = [0.0]
@@ -687,43 +706,6 @@ def save_watch_state(state, sha):
     gh_api("PUT", f"contents/{WATCH_FILE}", json=body)
 
 
-# 테스트넷에서 새로 생긴 기본 무기한 선물 마켓과 HIP-3 배포자(dex)를 알린다 (메인넷 상장 전 신호)
-WATCH_TESTNET = os.environ.get("WATCH_TESTNET", "").strip().lower() in ("1", "true", "yes")
-TESTNET_INFO = "https://api.hyperliquid-testnet.xyz/info"
-
-
-def testnet_snapshot():
-    """(기본 마켓 이름 목록, HIP-3 dex 이름 목록)"""
-    meta = requests.post(TESTNET_INFO, json={"type": "meta"}, timeout=30).json()
-    dexs = requests.post(TESTNET_INFO, json={"type": "perpDexs"}, timeout=30).json()
-    perps = sorted({u["name"] for u in meta.get("universe", []) if not u.get("isDelisted")})
-    dex_names = sorted({d["name"] for d in dexs if d and d.get("name")})
-    return perps, dex_names, {d["name"]: d for d in dexs if d and d.get("name")}
-
-
-def watch_testnet(state):
-    """새로 생긴 것이 있으면 DM으로 알리고, 상태가 바뀌었는지 돌려준다."""
-    try:
-        perps, dex_names, dex_info = testnet_snapshot()
-    except Exception as e:
-        print(f"  ! 테스트넷 확인 실패: {e}")
-        return False
-    old_perps, old_dexs = state.get("testnet:perps"), state.get("testnet:dexs")
-    if old_perps is not None:  # 처음에는 기준점만 잡는다
-        lines = [f"+ 무기한 선물 추가: {p}" for p in perps if p not in set(old_perps)]
-        for d in dex_names:
-            if d not in set(old_dexs or []):
-                full = dex_info[d].get("full_name") or ""
-                lines.append(f"+ HIP-3 배포자 추가: {d}" + (f" ({full})" if full and full != d else ""))
-        if lines:
-            print(f"[테스트넷] {len(lines)}건")
-            tg_quiet("sendMessage", chat_id=TG_ADMIN_ID, text="🧪 Hyperliquid 테스트넷 새 소식\n\n" + "\n".join(lines[:30]))
-    if perps != old_perps or dex_names != old_dexs:
-        state["testnet:perps"], state["testnet:dexs"] = perps, dex_names
-        return True
-    return False
-
-
 def tg_channel_posts(name):
     """공개 채널 웹 미리보기에서 [(글 번호, 본문, 미디어)]를 오래된 순으로 가져온다.
     미디어: {"photos": [사진 주소], "video_urls": [영상 주소]}"""
@@ -750,7 +732,7 @@ def tg_channel_posts(name):
 
 
 def watch_accounts():
-    if DRY_RUN or not (WATCH_ACCOUNTS or WATCH_TG_CHANNELS or WATCH_TESTNET) or not (GH_REPO and GH_TOKEN and TG_ADMIN_ID):
+    if DRY_RUN or not (WATCH_ACCOUNTS or WATCH_TG_CHANNELS) or not (GH_REPO and GH_TOKEN and TG_ADMIN_ID):
         return
     if time.time() < _watch_next[0]:
         return
@@ -784,8 +766,8 @@ def watch_accounts():
         if last:  # 처음 추적을 시작할 때는 지난 글을 보내지 않고 기준점만 잡는다
             for t in reversed(tweets):
                 full = (t.get("note_tweet") or {}).get("text") or t.get("text", "")
-                if name in WATCH_HYPE_ONLY and not HYPE_RE.search(full):
-                    print(f"[계정 추적] @{name} {t['id']} — Hyperliquid 무관, 건너뜀")
+                if name in WATCH_RELATED_ONLY and not RELATED_RE.search(full):
+                    print(f"[계정 추적] @{name} {t['id']} — {project.NAME} 무관, 건너뜀")
                     continue
                 print(f"[계정 추적] @{name} 새 글 {t['id']}")
                 try:
@@ -830,8 +812,6 @@ def watch_accounts():
             state[key] = posts[-1][0]
             state.pop(f"{key}:warned", None)
             changed = True
-    if WATCH_TESTNET and watch_testnet(state):
-        changed = True
     # 봇이 살아 있는지, 메시지를 어디까지 처리했는지 (로그 없이 확인용)
     state["heartbeat"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "offset": LOOP["offset"],
                           "updates_seen": LOOP["updates"], "since": LOOP["started"]}
@@ -889,6 +869,8 @@ def process(updates, auth):
     for uid, kind, payload in items:
         if kind == "post" and any(m["message_id"] in PUBLISHED for m in payload):
             pass  # 봇이 방금 직접 올린 글 (승인 요청은 이미 보냄)
+        elif kind == "post" and not project.X_POSTING:
+            pass  # X 게시를 끈 프로젝트: 공지방 글은 그대로 두고 승인 요청을 보내지 않는다
         elif kind == "post" and has_content(payload):
             if not TG_ADMIN_ID:
                 print(f"[새 공지 #{payload[0]['message_id']}] TELEGRAM_ADMIN_ID가 없어 건너뜀")
@@ -930,7 +912,8 @@ def process(updates, auth):
 
 
 def main():
-    auth = None if DRY_RUN else x_auth()
+    # X 게시용 인증. 게시를 끄면 만들지 않는다 (읽기는 trends.x_get이 따로 인증)
+    auth = None if DRY_RUN or not project.X_POSTING else x_auth()
     deadline = time.time() + RUN_SECS
     offset, failed, first = None, False, True
     while True:
