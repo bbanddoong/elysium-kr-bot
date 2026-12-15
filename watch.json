@@ -4,9 +4,9 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2132501884208292186",
  "heartbeat": {
-  "at": "2026-12-15T03:45:30Z",
-  "offset": null,
-  "updates_seen": 0,
+  "at": "2026-12-15T03:55:36Z",
+  "offset": 366424510,
+  "updates_seen": 7,
   "since": "2026-12-15T03:45:27Z"
  }
 }
