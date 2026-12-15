@@ -3,7 +3,7 @@
 Elysium 한국 커뮤니티 텔레그램 공지방([공지방](https://t.me/elysium_KR) · [채팅방](https://t.me/elysium_KR_Chat)) 운영을 돕는 봇 모음입니다.
 Hyperliquid KR 공지 봇(hyperliquidkr-ui/hl-kr-tg2x)을 복사해 만들었고, 프로젝트별 값은 모두 `project.json`과 `STYLE.md`에 있습니다.
 모든 것은 **GitHub Actions**에서 돌아가고, 관리자는 **텔레그램 봇 DM**에서 버튼으로 승인만 합니다.
-Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `"x_posting": false`). X 키는 트렌드 검색·계정 추적·X 링크 읽기에만 씁니다.
+Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `"x_posting": false`). X는 읽기(트렌드 검색·계정 추적·X 링크 읽기)에만 쓰고, `X_BEARER_TOKEN` 하나로 인증합니다.
 
 ---
 
@@ -37,7 +37,7 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 
 | 명령 | 하는 일 |
 |---|---|
-| `/start`, `/status` | 설정 점검 (채널·권한·관리자 ID·푸터·X 키) |
+| `/start`, `/status` | 설정 점검 (채널·권한·관리자 ID·푸터·X 읽기 키) |
 | `/footer` (메시지에 답장) | 그 메시지를 초안 푸터로 고정 |
 | 링크 보내기 | 공지방 스타일 초안 작성 (요청을 같이 써도 됨: "짧게") |
 | 사진만 보내기 | 캡처 속 글로 초안 작성 (복사 막힌 채널용) |
@@ -82,7 +82,8 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 | `TELEGRAM_BOT_TOKEN` | @BotFather 봇 토큰 |
 | `TELEGRAM_CHAT_ID` | 공지방 (`@채널아이디` 또는 `-100…`) |
 | `TELEGRAM_ADMIN_ID` | 관리자 텔레그램 숫자 ID (봇에게 `/start` 보내면 알려줌) |
-| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | X 개발자 콘솔. 트렌드 검색·계정 추적·X 링크 읽기에 필요 (검색은 유료 요금제·크레딧 필요). X 게시를 끄면 Read 권한으로 충분하고, 켜면 Read and write |
+| `X_BEARER_TOKEN` | X 개발자 콘솔 앱의 Bearer Token (앱 전용 인증). 트렌드 검색·계정 추적·X 링크 읽기에 사용 (검색은 유료 요금제·크레딧 필요) |
+| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | **X에 게시할 때만** (`x_posting`이 true). OAuth 1.0a, Read and write. Elysium은 게시를 끄므로 넣지 않아도 됨. `X_BEARER_TOKEN`이 없으면 읽기에도 이 4개를 씀 |
 | `ANTHROPIC_API_KEY` | Claude API 키 |
 
 ### 프로젝트 설정 (`project.json`)
@@ -122,7 +123,7 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 1. 이 저장소 Settings → **Template repository** 체크
 2. **Use this template** → 새 저장소 생성 (Public 권장: Actions 무료)
 3. 새 텔레그램 봇 생성 → 그 프로젝트 공지방 관리자로 추가 (메시지 게시 권한 포함)
-4. 위 Secrets 입력. 텔레그램 3개는 새로, X·Claude 키는 같은 걸 써도 됨 (비용 합산)
+4. 위 Secrets 입력. 텔레그램 3개는 새로, X·Claude 키는 같은 걸 써도 됨 (비용 합산). X에 게시하지 않으면 X는 `X_BEARER_TOKEN`만 있으면 됨
 5. 봇에게 `/start` → 받은 숫자를 `TELEGRAM_ADMIN_ID`에 → `/status`로 점검
 
 ### 2. 프로젝트에 맞게 바꿀 곳

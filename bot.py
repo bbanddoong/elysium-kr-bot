@@ -135,6 +135,8 @@ def has_content(msgs):
 # ---------------------------------------------------------------- X
 
 def x_auth():
+    """X 게시용 인증 (x_posting이 true일 때만). 게시는 사용자 인증이 필요해 OAuth 1.0a 키 4개를 쓴다.
+    X 읽기는 trends.x_auth가 X_BEARER_TOKEN으로 따로 인증한다."""
     return OAuth1(
         os.environ["X_API_KEY"],
         os.environ["X_API_SECRET"],
@@ -540,9 +542,18 @@ def status_report():
                              f"{sum(e['type'] == 'text_link' for e in ents)}개)")
         except Exception as e:
             lines.append(f"• DM 고정 푸터: 확인 실패 ({e})")
-    x_keys = ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"]
-    missing = [k for k in x_keys if not os.environ.get(k)]
-    lines.append("• X 키 4개 ✅" if not missing else f"• X 키 없음 ❌: {', '.join(missing)}")
+    oauth1 = ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"]
+    if os.environ.get("X_BEARER_TOKEN", "").strip():
+        lines.append("• X 읽기 키(X_BEARER_TOKEN) ✅")
+    elif all(os.environ.get(k) for k in oauth1):
+        lines.append("• X 읽기 키: X_BEARER_TOKEN 없음, OAuth 1.0a 키 4개로 읽음 ✅")
+    else:
+        lines.append("• X 읽기 키 없음 ❌: X_BEARER_TOKEN을 Secrets에 넣어 주세요")
+    if project.X_POSTING:
+        missing = [k for k in oauth1 if not os.environ.get(k)]
+        lines.append("• X 게시 키 4개 ✅" if not missing else f"• X 게시 키 없음 ❌: {', '.join(missing)}")
+    else:
+        lines.append("• X 게시: 꺼짐 (project.json의 x_posting), 게시 키 필요 없음")
     return "\n".join(lines)
 
 

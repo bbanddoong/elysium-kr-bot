@@ -93,9 +93,29 @@ def tg_send(text, html_mode=False):
 
 # ---------------------------------------------------------------- X 검색
 
+X_OAUTH1_KEYS = ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET")
+
+
+class BearerAuth(requests.auth.AuthBase):
+    """X 앱 전용 인증 (Bearer Token). 읽기(검색·타임라인·글 조회)만 하면 이것으로 충분하다."""
+
+    def __init__(self, token):
+        self.token = token
+
+    def __call__(self, r):
+        r.headers["Authorization"] = f"Bearer {self.token}"
+        return r
+
+
 def x_auth():
-    return OAuth1(os.environ["X_API_KEY"], os.environ["X_API_SECRET"],
-                  os.environ["X_ACCESS_TOKEN"], os.environ["X_ACCESS_TOKEN_SECRET"])
+    """X 읽기용 인증. X_BEARER_TOKEN이 있으면 그것을 쓰고,
+    없으면 예전처럼 OAuth 1.0a 키 4개(X_API_KEY 등)로 읽는다."""
+    token = os.environ.get("X_BEARER_TOKEN", "").strip()
+    if token:
+        return BearerAuth(token)
+    if all(os.environ.get(k) for k in X_OAUTH1_KEYS):
+        return OAuth1(*(os.environ[k] for k in X_OAUTH1_KEYS))
+    raise RuntimeError("X 읽기 키가 없습니다. Secrets에 X_BEARER_TOKEN을 넣어 주세요.")
 
 
 def x_get(path, params):

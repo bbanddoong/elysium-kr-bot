@@ -62,6 +62,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}  # X 읽기 (트렌드 검색·계정 추적·X 링크 읽기)
+          # 아래 4개는 X에 게시할 때만 필요 (project.json의 x_posting이 true일 때). 없어도 됨
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
