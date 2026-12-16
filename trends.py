@@ -35,6 +35,9 @@ CANDIDATES = 15  # Claude에게 넘길 후보 수 (스팸 걸러내고 Top 5 고
 # 이전에 제안한 소식 기록. 같은 소식이 다음 리포트에 또 나오지 않게 한다 (워크플로가 trends-state 브랜치에 보관).
 HISTORY_FILE = Path(os.environ.get("TRENDS_HISTORY") or "history.json")
 HISTORY_HOURS = 72
+# 계정 추적·DM 링크로 보낸 초안 기록 (봇이 watch-state 브랜치의 watch.json "sent"에 남긴다).
+# 트렌드 리포트가 같은 글·같은 소식을 다시 고르지 않게 함께 본다.
+SENT_FILE = Path(os.environ.get("WATCH_STATE") or "watch.json")
 
 STYLE = (Path(__file__).parent / "STYLE.md").read_text(encoding="utf-8")
 # 푸터는 관리자 DM에 고정된 메시지를 그대로 쓴다. 공지방 푸터의 로고는 커스텀 이모지라
@@ -274,10 +277,109 @@ def save_history(history, selected, results=None):
     HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def load_sent():
+    """계정 추적·DM 링크로 보낸 초안 기록 중 최근 HISTORY_HOURS시간 것."""
+    try:
+        items = json.loads(SENT_FILE.read_text(encoding="utf-8")).get("sent", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    cutoff = datetime.now(timezone.utc).timestamp() - HISTORY_HOURS * 3600
+    return [h for h in items if isinstance(h, dict) and h.get("ts", 0) >= cutoff]
+
+
+def seen_ids(log):
+    """기록에 있는 글 번호와 그 글들이 인용한 원문 번호."""
+    return {i for h in log for i in (h.get("id"), h.get("quoted_id")) if i}
+
+
 def drop_seen(posts, history):
-    """이미 제안한 글, 그 글을 인용한 글, 같은 원문을 인용한 글은 뺀다."""
-    seen = {h["id"] for h in history} | {h["quoted_id"] for h in history if h.get("quoted_id")}
+    """이미 보낸 글, 그 글을 인용한 글, 같은 원문을 인용한 글은 뺀다."""
+    seen = seen_ids(history)
     return [p for p in posts if p["id"] not in seen and p["quoted_id"] not in seen]
+
+
+KIND_RULE = f"""kind: 글이 주로 다루는 소식의 주인
+- core: {project.NAME} 자체({", ".join(project.TREND_KEYWORDS)})와 그 팀의 소식. 공식 계정이 직접 발표한 연동·파트너십도 core.
+- ecosystem: {project.NAME} 위에서 만들거나 연동하는 다른 프로젝트(디앱, DEX, 런치패드, 지갑, 브리지, 해커톤 팀 등)의 소식.
+project_handle: ecosystem이면 그 프로젝트의 X 계정 이름(@ 없이, 글에서 확인될 때만), 아니면 빈 문자열."""
+
+CHECK_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{project.CHANNEL}'의 에디터를 돕습니다.
+새 X 글 [0] 하나를 보고 items에 index 0 항목 하나를 넣어 답합니다.
+
+duplicate_of: 최근 3일 동안 이미 보낸 소식과 같은 발표·사건이면 겹치는 이전 소식을 그대로 적고, 아니면 빈 문자열.
+- 같은 발표를 다시 알리는 글은 중복입니다: 리마인더, 카운트다운, 재공유, 번역, 요약, 같은 내용의 다른 계정 글.
+- 출시일 확정, 실제 출시, 새 수치처럼 눈에 띄는 새 진전이 있으면 중복이 아닙니다.
+- 애매하면 중복이 아닌 쪽으로 판단합니다 (소식을 놓치는 것보다 한 번 더 보내는 편이 낫습니다).
+
+{KIND_RULE}"""
+
+
+def check_post(text, author, log):
+    """계정 추적 글 하나를 본다. (겹치는 이전 소식 또는 "", kind, project_handle)"""
+    summaries = list(dict.fromkeys(h["summary"] for h in log if h.get("summary")))
+    content = f"[0] @{author} 새 글:\n{text}\n\n최근 3일 동안 이미 보낸 소식:\n" + (
+        "\n".join(f"- {s}" for s in summaries) or "(없음)")
+    items = ask_claude(CHECK_SYSTEM, content, ["duplicate_of", "kind", "project_handle"])
+    it = items[0] if items else {}
+    return (it.get("duplicate_of") or "").strip(), it.get("kind", "core"), \
+        (it.get("project_handle") or "").strip().lstrip("@")
+
+
+# 생태계 프로젝트 소식은 이 계정(project.json의 ecosystem_shoutout_account)이 최근에
+# 그 프로젝트를 언급·리포스트·인용했을 때만 보낸다. 비우면 이 조건을 쓰지 않는다.
+SHOUTOUT_ACCOUNT = project.SHOUTOUT_ACCOUNT
+SHOUTOUT_DAYS = project.SHOUTOUT_DAYS
+_shout_cache = {}
+
+
+def shoutouts():
+    """(언급된 계정 이름들(소문자), 리포스트·인용·답글한 글 번호들). 15분 동안 다시 쓴다."""
+    if _shout_cache.get("at", 0) > time.time() - 900:
+        return _shout_cache["value"]
+    uid = x_get(f"users/by/username/{SHOUTOUT_ACCOUNT}", {})["data"]["id"]
+    start = (datetime.now(timezone.utc) - timedelta(days=SHOUTOUT_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data = x_get(f"users/{uid}/tweets", {
+        "max_results": 100, "start_time": start, "tweet.fields": "entities,referenced_tweets",
+        "expansions": "referenced_tweets.id.author_id,entities.mentions.username", "user.fields": "username"})
+    users = {u["username"].lower() for u in data.get("includes", {}).get("users", []) if u.get("username")}
+    ids = set()
+    for t in data.get("data", []):
+        users |= {m["username"].lower() for m in t.get("entities", {}).get("mentions", []) if m.get("username")}
+        ids |= {r["id"] for r in t.get("referenced_tweets", [])}
+    _shout_cache.update(at=time.time(), value=(users, ids))
+    return users, ids
+
+
+def is_shouted(author, handle, post_id, quoted_id):
+    """생태계 프로젝트 글이 SHOUTOUT_ACCOUNT의 언급을 받았는지. 확인이 안 되면 False."""
+    if not SHOUTOUT_ACCOUNT or author.lower() == SHOUTOUT_ACCOUNT.lower():
+        return True
+    try:
+        users, ids = shoutouts()
+    except Exception as e:
+        print(f"  ! @{SHOUTOUT_ACCOUNT} 글 확인 실패: {e}")
+        return False
+    return (post_id in ids or (quoted_id and quoted_id in ids)
+            or author.lower() in users or bool(handle and handle.lower() in users))
+
+
+def gate_ecosystem(selected):
+    """생태계 프로젝트 소식 중 언급을 못 받은 것을 뺀다. (남은 것, 뺀 글 번호들)"""
+    keep, blocked = [], set()
+    for summary, p in selected:
+        if p.get("kind") == "ecosystem" and not is_shouted(
+                p["author"], p.get("project_handle"), p["id"], p["quoted_id"]):
+            print(f"  - @{SHOUTOUT_ACCOUNT} 언급 없는 생태계 소식이라 뺌: {summary} ({p['url']})")
+            blocked.add(p["id"])
+        else:
+            keep.append((summary, p))
+    return keep, blocked
+
+
+def draft_title(draft):
+    """초안의 첫 줄(제목)을 기록용 요약으로 쓴다."""
+    line = next((l.strip() for l in (draft or "").splitlines() if l.strip()), "")
+    return re.sub(r"[*_`<>]", "", line)[:120]
 
 
 def select(candidates, history=(), best_one=BEST_ONE):
@@ -290,17 +392,27 @@ def select(candidates, history=(), best_one=BEST_ONE):
     )
     content = f"지난 {WINDOW_HOURS}시간 X 후보 글:\n\n{listing}"
     if history:
-        recent = "\n".join(f"- {h['summary']}" for h in history)
-        content += ("\n\n최근 3일 동안 이미 제안한 소식 (같은 발표·사건·수치를 다룬 글은 "
-                    f"눈에 띄는 새 진전이 없으면 고르지 마세요):\n{recent}")
+        recent = "\n".join(dict.fromkeys(f"- {h['summary']}" for h in history if h.get("summary")))
+        content += ("\n\n최근 3일 동안 이미 보낸 소식 (같은 발표·사건·수치를 다룬 글은 "
+                    "눈에 띄는 새 진전이 없으면 고르지 마세요. 같은 소식의 리마인더·카운트다운·"
+                    f"재공유·번역도 고르지 않습니다):\n{recent}")
     system = SELECT_SYSTEM
     if best_one:
         system += ("\n\n이번에는 관리자가 '지금 그나마 제일 볼만한 글 하나'를 요청했습니다. "
                    "위 기준에 딱 맞지 않더라도 후보 중 가장 가치 있는 글 1개를 반드시 고르세요 "
-                   "(스팸·사기·가격 자랑만은 제외).")
-    items = ask_claude(system, content, ["summary_ko"])
-    return [(it["summary_ko"], candidates[it["index"]]) for it in items[:1 if best_one else TOP_N]
-            if 0 <= it["index"] < len(candidates)]
+                   "(스팸·사기·가격 자랑만은 제외). 단, 이미 보낸 소식과 같은 이야기는 고르지 않고, "
+                   "그런 글뿐이면 items를 비웁니다.")
+    if SHOUTOUT_ACCOUNT:
+        system += "\n\n고른 글마다 아래 두 값도 적습니다.\n" + KIND_RULE
+    items = ask_claude(system, content, ["summary_ko", "kind", "project_handle"])
+    picked = []
+    for it in items[:1 if best_one else TOP_N]:
+        if 0 <= it["index"] < len(candidates):
+            p = candidates[it["index"]]
+            p["kind"] = it.get("kind") or "core"
+            p["project_handle"] = (it.get("project_handle") or "").strip().lstrip("@")
+            picked.append((it["summary_ko"], p))
+    return picked
 
 
 def write_drafts(posts):
@@ -477,14 +589,17 @@ def main():
             tg_send(f"📭 {project.NAME} 트렌드 ({now}): 새 소식 없음")
             return
         history = load_history()
-        fresh = drop_seen(posts, history)
-        print(f"이전에 제안한 글 {len(posts) - len(fresh)}개 제외")
+        # 트렌드 리포트가 보낸 것 + 계정 추적·DM 링크로 보낸 것을 함께 보고 중복을 거른다
+        log = history + load_sent()
+        fresh = drop_seen(posts, log)
+        print(f"이미 보낸 글 {len(posts) - len(fresh)}개 제외 (계정 추적·DM 기록 {len(log) - len(history)}건 포함)")
         candidates = sorted(fresh, key=score, reverse=True)[:CANDIDATES]
-        selected = select(candidates, history) if candidates else []
-        if candidates and not selected and not BEST_ONE:
+        selected, blocked = gate_ecosystem(select(candidates, log)) if candidates else ([], set())
+        rest = [p for p in candidates if p["id"] not in blocked]
+        if rest and not selected and not BEST_ONE:
             # 엄격한 기준에 맞는 1차 소식이 없으면, 그나마 제일 볼만한 1건을 대신 보낸다
             print("기준에 맞는 소식 없음 → 제일 볼만한 1건으로 대체")
-            selected = select(candidates, history, best_one=True)
+            selected, _ = gate_ecosystem(select(rest, log, best_one=True))
         drafts = write_drafts([p for _, p in selected]) if selected else {}
     except Exception as e:
         tg_send(f"⚠️ {project.NAME} 트렌드 리포트 실패 ({now})\n\n{str(e)[:800]}")

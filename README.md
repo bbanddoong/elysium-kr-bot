@@ -20,6 +20,18 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 흐름: **초안 → [📤 공지방에 게시] → 공지방에 그대로 복사** (`x_posting`이 true면 이어서 "X에 올릴까요?" → [✅ X에 게시])
 버튼을 누른 메시지는 DM에서 자동으로 지워집니다. 실패하면 메시지가 남고 다시 누르면 재시도합니다.
 
+### 같은 소식 다시 안 보내기
+트렌드 리포트·계정 추적·DM 링크가 **최근 3일 동안 보낸 초안 기록을 함께** 봅니다.
+- 이미 보낸 글, 그 글을 인용한 글, 이미 보낸 글이 인용한 원문은 건너뜁니다
+- 같은 발표를 다시 알리는 글(리마인더·카운트다운·재공유·번역·요약)은 Claude가 걸러 냅니다. 출시처럼 새 진전이 있으면 보냅니다
+- DM으로 직접 보낸 링크는 항상 초안을 쓰고, 기록만 남깁니다
+- 계정 추적이 건너뛴 글과 이유는 `watch.json`의 `skipped`에 최근 30개 남습니다
+
+### 생태계 프로젝트 소식
+Claude가 글마다 **Elysium·Kinetiq 자체 소식(core)**인지 **그 위에서 만드는 다른 프로젝트 소식(ecosystem)**인지 나눕니다.
+ecosystem 소식은 `ecosystem_shoutout_account`(@0xOmnia)가 최근 7일 안에 그 프로젝트 계정을 언급·리포스트·인용했거나 그 글을 직접 리포스트·인용했을 때만 초안을 씁니다.
+@0xOmnia 본인 글과 DM 링크는 이 조건 없이 초안을 씁니다.
+
 ### X에 올릴 때 (`x_posting`이 true일 때만)
 - 공지 끝 푸터(`Elysium_KR` / 공지방 | 채팅방 …)는 빼고 올립니다
 - 마지막 X 링크는 **인용 트윗**으로 바꿔 링크 요금을 피합니다 (거부되면 링크 포함으로 다시 시도)
@@ -67,7 +79,7 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 ### 저장되는 상태 (별도 브랜치)
 | 브랜치 | 파일 | 내용 |
 |---|---|---|
-| `watch-state` | `watch.json` | 추적 계정·채널의 마지막 글 번호, **heartbeat**(봇 생존·처리 위치), **errors**(최근 오류) |
+| `watch-state` | `watch.json` | 추적 계정·채널의 마지막 글 번호, **sent**(계정 추적·DM으로 보낸 초안, 3일), **skipped**(중복·언급 없음으로 건너뛴 글), **heartbeat**(봇 생존·처리 위치), **errors**(최근 오류) |
 | `trends-state` | `history.json` | 최근 3일 트렌드 제안 (중복 방지) + 초안별 전송 결과 |
 
 지워도 고장 나지 않습니다 (기준점부터 다시 쌓임).
@@ -95,9 +107,11 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 | `trend_keywords` | `Elysium`, `$KNTQ`, `Kinetiq` | 트렌드 리포트 X 검색어 (OR로 묶음, 리트윗·답글 제외) |
 | `trends_query` | (비움) | 검색어를 직접 쓰고 싶을 때만. 채우면 `trend_keywords` 대신 사용 |
 | `related_keywords` | `Elysium`, `$KNTQ`, `Kinetiq` | `계정:kw`로 지정한 계정은 이 키워드가 든 글만 가져옴 |
-| `watch_accounts` | `Kinetiq_xyz`, `0xOmnia` | 새 원글을 추적할 X 계정. `"계정:kw"`는 관련 글만 |
+| `watch_accounts` | `Kinetiq_xyz`, `0xOmnia`, `chiefkeith1000` | 새 원글을 추적할 X 계정. `"계정:kw"`는 관련 글만 |
 | `watch_tg_channels` | (없음) | 새 글을 추적할 텔레그램 공개 채널 아이디 (복사 제한 채널은 불가) |
 | `footer_name` | `Elysium_KR` | 푸터 첫 줄. DM 고정 푸터를 알아보는 표시 |
+| `ecosystem_shoutout_account` | `0xOmnia` | 생태계 프로젝트 소식은 이 계정이 그 프로젝트를 언급·리포스트·인용했을 때만 초안을 씀. 비우면 이 조건 없음 |
+| `ecosystem_shoutout_days` | `7` | 위 계정의 최근 며칠 글까지 언급으로 볼지 |
 | `x_posting` | `false` | true면 공지방 글마다 "X에 올릴까요?" 승인 요청을 보냄. false면 텔레그램에만 게시 |
 | `footer_links` | 공지방, 채팅방 | 기본 푸터 둘째 줄의 [글자, 링크]. 앞의 두 글자가 든 줄을 푸터로 보고 X에는 빼고 올림 |
 

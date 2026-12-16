@@ -58,6 +58,9 @@ jobs:
         run: |
           git fetch -q --depth=1 origin trends-state && git show origin/trends-state:history.json > history.json \
             || echo "[]" > history.json
+          # 계정 추적·DM 링크로 보낸 초안 기록 (같은 글·같은 소식을 다시 고르지 않게)
+          git fetch -q --depth=1 origin watch-state && git show origin/watch-state:watch.json > watch.json \
+            || echo "{}" > watch.json
       - run: python trends.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

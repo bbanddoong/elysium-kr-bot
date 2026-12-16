@@ -10,8 +10,11 @@
 
   "related_keywords": ["Elysium", "$KNTQ", "Kinetiq"],
 
-  "watch_accounts": ["Kinetiq_xyz", "0xOmnia"],
+  "watch_accounts": ["Kinetiq_xyz", "0xOmnia", "chiefkeith1000"],
   "watch_tg_channels": [],
+
+  "ecosystem_shoutout_account": "0xOmnia",
+  "ecosystem_shoutout_days": 7,
 
   "x_posting": false,
 
