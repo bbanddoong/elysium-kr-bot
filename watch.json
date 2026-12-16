@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2132898740998480025",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2132945888167481350",
+ "0xOmnia": "2133205678118293915",
  "heartbeat": {
-  "at": "2026-12-16T14:16:03Z",
+  "at": "2026-12-16T14:26:31Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-16T13:55:46Z"
@@ -13,5 +13,14 @@
   "12-16 01:13 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2131041238984097941"
+ "chiefkeith1000": "2131041238984097941",
+ "sent": [
+  {
+   "id": "2133205678118293915",
+   "quoted_id": "2133205280028844227",
+   "url": "https://x.com/0xOmnia/status/2133205678118293915",
+   "summary": "Elysium USDC \uc608\uce58 APY 15.23%",
+   "ts": 1797431190.7118986
+  }
+ ]
 }
