@@ -4,7 +4,7 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2133239446510379170",
  "heartbeat": {
-  "at": "2026-12-16T16:41:44Z",
+  "at": "2026-12-16T16:51:56Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-16T16:41:43Z"
@@ -13,7 +13,7 @@
   "12-16 01:13 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2131041238984097941",
+ "chiefkeith1000": "2133241581134360902",
  "sent": [
   {
    "id": "2133205678118293915",
@@ -70,6 +70,18 @@
    "url": "https://x.com/0xOmnia/status/2133239446510379170",
    "summary": "Elysium\uc740 \uadf8\ub9b0\ud544\ub4dc\uc785\ub2c8\ub2e4.",
    "ts": 1797439145.5423372
+  }
+ ],
+ "skipped": [
+  {
+   "id": "2133241578017931591",
+   "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
+   "at": "12-17 01:51"
+  },
+  {
+   "id": "2133241581134360902",
+   "why": "\uac19\uc740 \uc18c\uc2dd: Elysium\uc774 \uccab \uacf5\uc2dd \ud574\ucee4\ud1a4\uc778 'Elysium Precompiles Hackathon'\uc744 \uc5f4\uace0 \ucc38\uac00 \ub4f1\ub85d\uc744 \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4. \ucc38\uac00\uc790\ub294 2\uc8fc \ub3d9\uc548 Elysium \ud504\ub9ac\ucef4\ud30c\uc77c\ub85c Hyperliquid\uc640 \uc9c1\uc811 \uc5f0\ub3d9\ub418\ub294 \uc571\uc744 \ub9cc\ub4e4\uc5b4 \ubc30\ud3ec\ud558\uace0 \ubc1c\ud45c\ud558\uba70, \uc0c1\uae08 10\ub9cc \ub2ec",
+   "at": "12-17 01:51"
   }
  ]
 }
