@@ -752,7 +752,8 @@ def duplicate_reason(name, t, full, log):
     """계정 추적 새 글을 건너뛸 이유. 초안을 써야 하면 None.
     - 이미 보낸 글이거나 이미 보낸 글을 인용한 글
     - 이미 보낸 소식과 같은 이야기 (리마인더·카운트다운·재공유 등)
-    - 생태계 프로젝트 소식인데 project.json의 ecosystem_shoutout_account가 언급하지 않은 글"""
+    - 생태계 프로젝트 소식인데 project.json의 ecosystem_shoutout_account가 언급하지 않은 글
+    - 사칭·스캠 주의 같은 일반 보안 안내 (실제 사고 소식은 보냄)"""
     import trends
 
     quoted = next((r["id"] for r in t.get("referenced_tweets", []) if r.get("type") == "quoted"), None)
@@ -768,6 +769,8 @@ def duplicate_reason(name, t, full, log):
         return None
     if dup:
         return f"같은 소식: {dup}"
+    if kind == "warning":
+        return "사칭·스캠 주의 안내"
     if kind == "ecosystem" and not trends.is_shouted(name, handle, t["id"], quoted):
         return f"생태계 프로젝트(@{handle or '?'}) 소식인데 @{trends.SHOUTOUT_ACCOUNT} 언급 없음"
     return None

@@ -213,6 +213,8 @@ X에서 모은 {project.NAME} 관련 글 후보 중 공지방에 올릴 만한 �
 - 이미 알려진 소식을 다시 모은 요약·주간 정리·뉴스 모음 (다른 언어 정리글 포함)
 - 가격 이야기, 트레이딩 포지션 자랑, 홍보성 글, 스팸, 에어드랍 사기
 - 하루치 수익·거래량 같은 일상적인 수치 업데이트 (신기록이 아니면)
+- 사칭·스캠 주의 같은 일반 보안 안내 (예: 스레드 아래 답글에 공식 계정처럼 보이는 글은 스캠, DM·가짜 링크 주의).
+  단, 실제로 해킹·익스플로잇·자금 손실이 일어났다는 사고 소식은 고를 수 있습니다
 
 같은 소식을 다룬 글이 여러 개면 가장 원본(발표 당사자)에 가까운 글 하나만 고릅니다.
 기준에 맞는 글이 적으면 적게, 없으면 items를 비웁니다. 억지로 채우지 않습니다.
@@ -301,6 +303,8 @@ def drop_seen(posts, history):
 KIND_RULE = f"""kind: 글이 주로 다루는 소식의 주인
 - core: {project.NAME} 자체({", ".join(project.TREND_KEYWORDS)})와 그 팀의 소식. 공식 계정이 직접 발표한 연동·파트너십도 core.
 - ecosystem: {project.NAME} 위에서 만들거나 연동하는 다른 프로젝트(디앱, DEX, 런치패드, 지갑, 브리지, 해커톤 팀 등)의 소식.
+- warning: 누가 올렸든 사칭·스캠 주의 같은 일반 보안 안내 (예: 스레드 아래 답글에 공식 계정처럼 보이는 글은 스캠, DM·가짜 링크 주의).
+  실제로 해킹·익스플로잇·자금 손실이 일어났다는 사고 소식은 warning이 아니라 core 또는 ecosystem.
 project_handle: ecosystem이면 그 프로젝트의 X 계정 이름(@ 없이, 글에서 확인될 때만), 아니면 빈 문자열."""
 
 CHECK_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{project.CHANNEL}'의 에디터를 돕습니다.
@@ -364,10 +368,14 @@ def is_shouted(author, handle, post_id, quoted_id):
 
 
 def gate_ecosystem(selected):
-    """생태계 프로젝트 소식 중 언급을 못 받은 것을 뺀다. (남은 것, 뺀 글 번호들)"""
+    """사칭·스캠 주의 같은 일반 보안 안내와, 언급을 못 받은 생태계 프로젝트 소식을 뺀다.
+    (남은 것, 뺀 글 번호들)"""
     keep, blocked = [], set()
     for summary, p in selected:
-        if p.get("kind") == "ecosystem" and not is_shouted(
+        if p.get("kind") == "warning":
+            print(f"  - 사칭·스캠 주의 안내라 뺌: {summary} ({p['url']})")
+            blocked.add(p["id"])
+        elif p.get("kind") == "ecosystem" and not is_shouted(
                 p["author"], p.get("project_handle"), p["id"], p["quoted_id"]):
             print(f"  - @{SHOUTOUT_ACCOUNT} 언급 없는 생태계 소식이라 뺌: {summary} ({p['url']})")
             blocked.add(p["id"])
@@ -402,8 +410,7 @@ def select(candidates, history=(), best_one=BEST_ONE):
                    "위 기준에 딱 맞지 않더라도 후보 중 가장 가치 있는 글 1개를 반드시 고르세요 "
                    "(스팸·사기·가격 자랑만은 제외). 단, 이미 보낸 소식과 같은 이야기는 고르지 않고, "
                    "그런 글뿐이면 items를 비웁니다.")
-    if SHOUTOUT_ACCOUNT:
-        system += "\n\n고른 글마다 아래 두 값도 적습니다.\n" + KIND_RULE
+    system += "\n\n고른 글마다 아래 두 값도 적습니다.\n" + KIND_RULE
     items = ask_claude(system, content, ["summary_ko", "kind", "project_handle"])
     picked = []
     for it in items[:1 if best_one else TOP_N]:
