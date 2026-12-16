@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2132898740998480025",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2133205678118293915",
+ "0xOmnia": "2133239446510379170",
  "heartbeat": {
-  "at": "2026-12-16T16:26:54Z",
+  "at": "2026-12-16T16:39:06Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-16T15:46:30Z"
@@ -21,6 +21,55 @@
    "url": "https://x.com/0xOmnia/status/2133205678118293915",
    "summary": "Elysium USDC \uc608\uce58 APY 15.23%",
    "ts": 1797431190.7118986
+  },
+  {
+   "id": "2133239423110357361",
+   "quoted_id": "2133227916674679157",
+   "url": "https://x.com/0xOmnia/status/2133239423110357361",
+   "summary": "Greenfield, Elysium \uac1c\ubc1c\uc0ac Kinetiq\uc5d0 \ud22c\uc790",
+   "ts": 1797439033.7798316
+  },
+  {
+   "id": "2133239427518644431",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239427518644431",
+   "summary": "Elysium, \ucee8\ud2b8\ub799\ud2b8\uc5d0\uc11c \uc624\ub354\ubd81 \uc9c1\uc811 \uac70\ub798\ud558\ub294 \uc5c5\uadf8\ub808\uc774\ub4dc \uc608\uc815",
+   "ts": 1797439052.4996626
+  },
+  {
+   "id": "2133239431247053051",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239431247053051",
+   "summary": "HyperEVM, HyperCore \uc5f0\ub3d9 \ub3c4\uad6c \ud65c\uc6a9 \uc800\uc870",
+   "ts": 1797439071.8389995
+  },
+  {
+   "id": "2133239434565062876",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239434565062876",
+   "summary": "Elysium, HyperEVM \ub300\ube44 \ube14\ub85d \uacf5\uac04 100\ubc30\u00b7\ube4c\ub354 \uc218\uc218\ub8cc \ubd84\ubc30",
+   "ts": 1797439092.200891
+  },
+  {
+   "id": "2133239438352298148",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239438352298148",
+   "summary": "Elysium \ucd9c\uc2dc \uccab 25\uc77c, \uc218\uc218\ub8cc 6,541 HYPE",
+   "ts": 1797439115.4186997
+  },
+  {
+   "id": "2133239442064425065",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239442064425065",
+   "summary": "$KNTQ \ub204\uc801 \ubc14\uc774\ubc31 $2.42M, Elysium \ucd9c\uc2dc \ud6c4 \uac00\uc18d",
+   "ts": 1797439133.228535
+  },
+  {
+   "id": "2133239446510379170",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133239446510379170",
+   "summary": "Elysium\uc740 \uadf8\ub9b0\ud544\ub4dc\uc785\ub2c8\ub2e4.",
+   "ts": 1797439145.5423372
   }
  ]
 }
