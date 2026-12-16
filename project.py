@@ -32,6 +32,9 @@ FOOTER_NAME = CONFIG["footer_name"]
 FOOTER_LINKS = [(label, url) for label, url in CONFIG.get("footer_links", [])]
 # 예전 저장소처럼 항목이 없으면 X 게시를 켠 것으로 본다
 X_POSTING = bool(CONFIG.get("x_posting", True))
+# 생태계 프로젝트 소식은 이 X 계정이 최근 N일 안에 언급·리포스트·인용했을 때만 초안을 쓴다 (비우면 끔)
+SHOUTOUT_ACCOUNT = (CONFIG.get("ecosystem_shoutout_account") or "").strip().lstrip("@")
+SHOUTOUT_DAYS = int(CONFIG.get("ecosystem_shoutout_days") or 7)
 
 
 def _query_term(k):

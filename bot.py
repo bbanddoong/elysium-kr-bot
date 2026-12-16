@@ -588,7 +588,7 @@ def handle_write(msg):
     prev = strip_footer(post_text(reply)) if (reply.get("from") or {}).get("is_bot") else ""
     print(f"[글쓰기 요청] 이전 초안 {'있음' if prev else '없음'}")
     try:
-        writer.handle(msg, post_text(msg), prev)
+        record_sent(writer.handle(msg, post_text(msg), prev))  # 트렌드·계정 추적이 같은 글을 다시 보내지 않게
     except Exception as e:
         print(f"  ✗ 초안 작성 실패: {e}")
         note_error("DM 링크 초안", e)
@@ -706,6 +706,73 @@ def save_watch_state(state, sha):
     gh_api("PUT", f"contents/{WATCH_FILE}", json=body)
 
 
+# 보낸 초안 기록 (계정 추적·DM 링크). watch.json의 "sent"에 72시간 남기고,
+# 트렌드 리포트도 이 기록을 읽어 같은 글·같은 소식을 다시 보내지 않는다.
+SENT_HOURS, SENT_MAX = 72, 300
+
+
+def add_sent(state, records):
+    cutoff = time.time() - SENT_HOURS * 3600
+    sent = [h for h in state.get("sent", []) if isinstance(h, dict) and h.get("ts", 0) >= cutoff]
+    state["sent"] = (sent + [r for r in records or [] if r])[-SENT_MAX:]
+
+
+def record_sent(records):
+    """DM 링크로 쓴 초안을 기록한다 (실패해도 초안 작성에는 영향 없음)."""
+    if not records or DRY_RUN or not (GH_REPO and GH_TOKEN):
+        return
+    try:
+        state, sha = load_watch_state()
+        add_sent(state, records)
+        save_watch_state(state, sha)
+    except Exception as e:
+        print(f"  ! 보낸 초안 기록 실패: {e}")
+
+
+def load_trends_history():
+    """트렌드 리포트가 보낸 소식 기록 (trends-state 브랜치의 history.json). 못 읽으면 빈 목록."""
+    r = gh_raw("GET", "contents/history.json", params={"ref": "trends-state"})
+    if r.status_code != 200:
+        return []
+    try:
+        items = json.loads(base64.b64decode(r.json()["content"]).decode())
+    except (ValueError, KeyError, TypeError):
+        return []
+    cutoff = time.time() - SENT_HOURS * 3600
+    return [h for h in items if isinstance(h, dict) and h.get("ts", 0) >= cutoff]
+
+
+def note_skipped(state, tweet_id, why):
+    """중복이라 건너뛴 글을 watch.json에 최근 30개만 남긴다 (로그 없이 확인용)."""
+    at = time.strftime("%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600))  # 한국 시간
+    state["skipped"] = (state.get("skipped", []) + [{"id": tweet_id, "why": why[:150], "at": at}])[-30:]
+
+
+def duplicate_reason(name, t, full, log):
+    """계정 추적 새 글을 건너뛸 이유. 초안을 써야 하면 None.
+    - 이미 보낸 글이거나 이미 보낸 글을 인용한 글
+    - 이미 보낸 소식과 같은 이야기 (리마인더·카운트다운·재공유 등)
+    - 생태계 프로젝트 소식인데 project.json의 ecosystem_shoutout_account가 언급하지 않은 글"""
+    import trends
+
+    quoted = next((r["id"] for r in t.get("referenced_tweets", []) if r.get("type") == "quoted"), None)
+    seen = trends.seen_ids(log)
+    if t["id"] in seen:
+        return "이미 보낸 글"
+    if quoted and quoted in seen:
+        return "이미 보낸 글을 인용한 글"
+    try:
+        dup, kind, handle = trends.check_post(full, name, log)
+    except Exception as e:  # 판단을 못 하면 소식을 놓치지 않게 초안을 쓴다
+        print(f"  ! 중복 확인 실패, 그대로 초안 작성: {e}")
+        return None
+    if dup:
+        return f"같은 소식: {dup}"
+    if kind == "ecosystem" and not trends.is_shouted(name, handle, t["id"], quoted):
+        return f"생태계 프로젝트(@{handle or '?'}) 소식인데 @{trends.SHOUTOUT_ACCOUNT} 언급 없음"
+    return None
+
+
 def tg_channel_posts(name):
     """공개 채널 웹 미리보기에서 [(글 번호, 본문, 미디어)]를 오래된 순으로 가져온다.
     미디어: {"photos": [사진 주소], "video_urls": [영상 주소]}"""
@@ -746,6 +813,7 @@ def watch_accounts():
         print(f"  ! 계정 추적 상태 읽기 실패: {e}")
         return
     changed = False
+    log = None  # 이미 보낸 소식 (트렌드 리포트 기록 + 계정 추적·DM 기록). 새 글이 있을 때만 읽는다
     for name in WATCH_ACCOUNTS:
         try:
             uid = state.get(f"{name}:uid")
@@ -754,7 +822,8 @@ def watch_accounts():
                 state[f"{name}:uid"] = uid
                 changed = True
             last = state.get(name)
-            params = {"max_results": 10 if last else 5, "exclude": "replies,retweets", "tweet.fields": "note_tweet"}
+            params = {"max_results": 10 if last else 5, "exclude": "replies,retweets",
+                      "tweet.fields": "note_tweet,referenced_tweets"}
             if last:
                 params["since_id"] = last
             tweets = trends.x_get(f"users/{uid}/tweets", params).get("data", [])  # 최신 글이 먼저
@@ -770,9 +839,26 @@ def watch_accounts():
                     print(f"[계정 추적] @{name} {t['id']} — {project.NAME} 무관, 건너뜀")
                     continue
                 print(f"[계정 추적] @{name} 새 글 {t['id']}")
+                if log is None:
+                    try:
+                        log = load_trends_history()
+                    except Exception as e:
+                        print(f"  ! 트렌드 기록 읽기 실패: {e}")
+                        log = []
+                    add_sent(state, [])  # 오래된 기록 정리
+                    log += state["sent"]
+                why = duplicate_reason(name, t, full, log)
+                if why:
+                    print(f"  → 건너뜀: {why}")
+                    note_skipped(state, t["id"], why)
+                    changed = True
+                    continue
                 try:
-                    writer.handle({}, f"https://x.com/{name}/status/{t['id']}", "",
-                                  label=f"📡 @{name} 새 글 — 공지 초안을 쓰는 중입니다...")
+                    records = writer.handle({}, f"https://x.com/{name}/status/{t['id']}", "",
+                                            label=f"📡 @{name} 새 글 — 공지 초안을 쓰는 중입니다...")
+                    add_sent(state, records)
+                    log += records or []
+                    changed = True
                 except Exception as e:
                     print(f"  ✗ 초안 작성 실패: {e}")
                     note_error(f"@{name} 초안", e)

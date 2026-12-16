@@ -8,6 +8,7 @@
 
 import base64
 import re
+import time
 
 import anthropic
 import requests
@@ -107,7 +108,8 @@ def own_media(msg):
 
 def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입니다..."):
     """관리자 DM 메시지 하나를 처리한다. text: 숨은 링크까지 펼친 메시지 글, prev_draft: 답장 대상 초안.
-    label: 작성 중에 잠깐 띄우는 안내 (계정 추적이 부를 때는 어느 계정의 새 글인지 표시)."""
+    label: 작성 중에 잠깐 띄우는 안내 (계정 추적이 부를 때는 어느 계정의 새 글인지 표시).
+    보낸 초안 기록 [{id, quoted_id, url, summary, ts}]을 돌려준다 (중복 방지용)."""
     # https:// 없이 붙여넣은 x.com·twitter.com 링크도 알아보게 한다
     text = re.sub(r"(?<![\w/.])((?:www\.)?(?:x|twitter)\.com/\w+/status/\d+)", r"https://\1", text)
     urls = list(dict.fromkeys(URL_RE.findall(text)))
@@ -121,7 +123,7 @@ def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입�
         trends.tg("sendMessage", chat_id=trends.TG_ADMIN_ID,
                   text="공지로 쓸 X 링크나 웹사이트 링크, 또는 공지 캡처를 보내 주세요.\n"
                        "받은 초안을 고치려면 그 초안에 답장으로 수정 요청을 보내 주세요.")
-        return
+        return []
 
     status = trends.tg("sendMessage", chat_id=trends.TG_ADMIN_ID, text=label)
     try:
@@ -160,6 +162,11 @@ def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입�
             img = og_image(web[0])
             media = {"photos": [img] if img else [], "video_urls": []}
         trends.send_draft(draft, media or {"photos": [], "video_urls": []}, trends.load_footer())
+        # 보낸 초안 기록: 같은 글·같은 소식을 트렌드 리포트나 계정 추적이 다시 보내지 않게 한다
+        title, now = trends.draft_title(draft), time.time()
+        return [{"id": t["id"], "quoted_id": t["quoted_id"], "url": t["url"], "summary": title, "ts": now}
+                for t in tweets] or [{"id": None, "quoted_id": None, "url": (web or [""])[0],
+                                      "summary": title, "ts": now}]
     finally:
         try:
             trends.tg("deleteMessage", chat_id=trends.TG_ADMIN_ID, message_id=status["message_id"])
