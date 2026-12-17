@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2132898740998480025",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2133474096847450424",
+ "0xOmnia": "2133587952789758148",
  "heartbeat": {
-  "at": "2026-12-17T15:29:55Z",
+  "at": "2026-12-17T15:40:19Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-17T14:49:13Z"
@@ -91,6 +91,13 @@
    "url": "https://x.com/0xOmnia/status/2133474096847450424",
    "summary": "Cognition, Zellic\u00b7V12 \uc778\uc218",
    "ts": 1797507878.981172
+  },
+  {
+   "id": "2133587952789758148",
+   "quoted_id": "2133569317073457512",
+   "url": "https://x.com/0xOmnia/status/2133587952789758148",
+   "summary": "Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4, \ube4c\ub4dc \uc544\uc774\ub514\uc5b4 \uc81c\uc548",
+   "ts": 1797522018.3336558
   }
  ],
  "skipped": [
