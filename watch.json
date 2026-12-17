@@ -4,7 +4,7 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2133671882771583193",
  "heartbeat": {
-  "at": "2026-12-17T21:57:09Z",
+  "at": "2026-12-17T22:07:30Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-17T21:16:11Z"
@@ -13,7 +13,7 @@
   "12-17 11:37 DM \ub9c1\ud06c \ucd08\uc548: X \uc870\ud68c \uc2e4\ud328 (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-depleted\"}"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2133603495387566468",
+ "chiefkeith1000": "2133683799003455896",
  "sent": [
   {
    "id": "2133205678118293915",
@@ -119,6 +119,13 @@
    "url": "https://x.com/0xOmnia/status/2133671882771583193",
    "summary": "Hyperliquid \uc704\uc5d0 \uad6c\ucd95\ub41c Elysium\uc774 \ub2e4\ub978 \uccb4\uc778\uacfc \ub2e4\ub978 \uc810",
    "ts": 1797542189.5107198
+  },
+  {
+   "id": "2133683799003455896",
+   "quoted_id": "2133648975198826735",
+   "url": "https://x.com/chiefkeith1000/status/2133683799003455896",
+   "summary": "\uc55e\uc73c\ub85c \uba87 \ub2ec \ub3d9\uc548 Elysium \uc0dd\ud0dc\uacc4\ub97c \uc911\uc2ec\uc73c\ub85c \uc628\uccb4\uc778 \ubb38\ud654\uac00 \ubc14\ub00c\ub294 \ubaa8\uc2b5\uc744 \ubcf4\uac8c \ub420 \uac83\uc785\ub2c8\ub2e4.",
+   "ts": 1797545250.3670819
   }
  ],
  "skipped": [
