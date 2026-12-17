@@ -1,10 +1,10 @@
 {
  "Kinetiq_xyz:uid": "1839015175782813697",
- "Kinetiq_xyz": "2132898740998480025",
+ "Kinetiq_xyz": "2133604438518735226",
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2133587952789758148",
  "heartbeat": {
-  "at": "2026-12-17T16:39:43Z",
+  "at": "2026-12-17T16:50:00Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-17T16:39:42Z"
@@ -13,7 +13,7 @@
   "12-17 11:37 DM \ub9c1\ud06c \ucd08\uc548: X \uc870\ud68c \uc2e4\ud328 (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-depleted\"}"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2133241581134360902",
+ "chiefkeith1000": "2133603495387566468",
  "sent": [
   {
    "id": "2133205678118293915",
@@ -105,6 +105,13 @@
    "url": "https://x.com/Enter_Elysium/status/2133595694141501757",
    "summary": "Novora, \uccab Elysium Precompiles \ud574\ucee4\ud1a4 \uc2e4\ubc84 \uc2a4\ud3f0\uc11c\ub85c \ucc38\uc5ec",
    "ts": 1797524086.937531
+  },
+  {
+   "id": "2133604438518735226",
+   "quoted_id": "2133574207921610820",
+   "url": "https://x.com/Kinetiq_xyz/status/2133604438518735226",
+   "summary": "Maestro One, Elysium \uc9c0\uc6d0 \uc2dc\uc791",
+   "ts": 1797526199.62283
   }
  ],
  "skipped": [
@@ -117,6 +124,11 @@
    "id": "2133241581134360902",
    "why": "\uac19\uc740 \uc18c\uc2dd: Elysium\uc774 \uccab \uacf5\uc2dd \ud574\ucee4\ud1a4\uc778 'Elysium Precompiles Hackathon'\uc744 \uc5f4\uace0 \ucc38\uac00 \ub4f1\ub85d\uc744 \uc2dc\uc791\ud588\uc2b5\ub2c8\ub2e4. \ucc38\uac00\uc790\ub294 2\uc8fc \ub3d9\uc548 Elysium \ud504\ub9ac\ucef4\ud30c\uc77c\ub85c Hyperliquid\uc640 \uc9c1\uc811 \uc5f0\ub3d9\ub418\ub294 \uc571\uc744 \ub9cc\ub4e4\uc5b4 \ubc30\ud3ec\ud558\uace0 \ubc1c\ud45c\ud558\uba70, \uc0c1\uae08 10\ub9cc \ub2ec",
    "at": "12-17 01:51"
+  },
+  {
+   "id": "2133603495387566468",
+   "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
+   "at": "12-18 01:50"
   }
  ]
 }
