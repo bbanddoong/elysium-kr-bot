@@ -2,11 +2,11 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2132898740998480025",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2133239446510379170",
+ "0xOmnia": "2133474096847450424",
  "heartbeat": {
-  "at": "2026-12-17T11:37:38Z",
-  "offset": 366424540,
-  "updates_seen": 1,
+  "at": "2026-12-17T11:44:39Z",
+  "offset": 366424541,
+  "updates_seen": 2,
   "since": "2026-12-17T11:07:42Z"
  },
  "errors": [
@@ -77,6 +77,20 @@
    "url": "https://x.com/harmonixfi/status/2133522026359140714",
    "summary": "Harmonix, Elysium Precompiles \ud574\ucee4\ud1a4\uc5d0 Arbitrage Hook\uc73c\ub85c \ucc38\uac00",
    "ts": 1797507841.8727536
+  },
+  {
+   "id": "2133459271798898839",
+   "quoted_id": null,
+   "url": "https://x.com/0xOmnia/status/2133459271798898839",
+   "summary": "[\uc81c\ubaa9 \ubbf8\uc815: \uc601\uc0c1 \ub0b4\uc6a9 \ud655\uc778 \ud544\uc694]",
+   "ts": 1797507863.5543332
+  },
+  {
+   "id": "2133474096847450424",
+   "quoted_id": "2133261022601544130",
+   "url": "https://x.com/0xOmnia/status/2133474096847450424",
+   "summary": "Cognition, Zellic\u00b7V12 \uc778\uc218",
+   "ts": 1797507878.981172
   }
  ],
  "skipped": [
