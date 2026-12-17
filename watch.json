@@ -2,12 +2,12 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2133604438518735226",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2133587952789758148",
+ "0xOmnia": "2133671882771583193",
  "heartbeat": {
-  "at": "2026-12-17T21:11:27Z",
+  "at": "2026-12-17T21:16:30Z",
   "offset": null,
   "updates_seen": 0,
-  "since": "2026-12-17T20:20:50Z"
+  "since": "2026-12-17T21:16:11Z"
  },
  "errors": [
   "12-17 11:37 DM \ub9c1\ud06c \ucd08\uc548: X \uc870\ud68c \uc2e4\ud328 (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-depleted\"}"
@@ -112,6 +112,13 @@
    "url": "https://x.com/Kinetiq_xyz/status/2133604438518735226",
    "summary": "Maestro One, Elysium \uc9c0\uc6d0 \uc2dc\uc791",
    "ts": 1797526199.62283
+  },
+  {
+   "id": "2133671882771583193",
+   "quoted_id": "2133599625244283303",
+   "url": "https://x.com/0xOmnia/status/2133671882771583193",
+   "summary": "Hyperliquid \uc704\uc5d0 \uad6c\ucd95\ub41c Elysium\uc774 \ub2e4\ub978 \uccb4\uc778\uacfc \ub2e4\ub978 \uc810",
+   "ts": 1797542189.5107198
   }
  ],
  "skipped": [
