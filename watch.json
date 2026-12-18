@@ -4,10 +4,10 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2133671882771583193",
  "heartbeat": {
-  "at": "2026-12-18T00:53:15Z",
-  "offset": 366424551,
-  "updates_seen": 3,
-  "since": "2026-12-18T00:02:03Z"
+  "at": "2026-12-18T00:57:26Z",
+  "offset": null,
+  "updates_seen": 0,
+  "since": "2026-12-18T00:57:24Z"
  },
  "errors": [
   "12-17 11:37 DM \ub9c1\ud06c \ucd08\uc548: X \uc870\ud68c \uc2e4\ud328 (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-depleted\"}"
