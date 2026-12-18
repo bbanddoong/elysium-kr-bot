@@ -4,13 +4,13 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2133671882771583193",
  "heartbeat": {
-  "at": "2026-12-18T01:07:33Z",
+  "at": "2026-12-18T01:16:55Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-18T00:57:24Z"
  },
  "errors": [
-  "12-17 11:37 DM \ub9c1\ud06c \ucd08\uc548: X \uc870\ud68c \uc2e4\ud328 (402): {\"billing_url\":\"https://console.x.com\",\"detail\":\"credits depleted\",\"status\":402,\"title\":\"Payment Required\",\"type\":\"https://api.x.com/2/problems/credits-depleted\"}"
+  "12-18 01:16 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
  "chiefkeith1000": "2133683799003455896",
