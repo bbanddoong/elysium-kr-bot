@@ -1,0 +1,66 @@
+[
+ {
+  "id": "2133276146683056447",
+  "quoted_id": null,
+  "url": "https://x.com/Enter_Elysium/status/2133276146683056447",
+  "summary": "Elysium이 첫 'Elysium Precompiles Hackathon'의 첫 스폰서로 Alchemy를 발표했습니다. Alchemy는 11월 9일 메인넷 출시 이후 Elysium의 주요 RPC 제공업체로 여러 앱을 지원해 왔습니다.",
+  "ts": 1797464822.210955,
+  "result": "sent"
+ },
+ {
+  "id": "2133295695507652737",
+  "quoted_id": null,
+  "url": "https://x.com/Enter_Elysium/status/2133295695507652737",
+  "summary": "Elysium이 Quicknode를 Precompiles Hackathon 골드 스폰서로 맞았습니다. 빌더는 Quicknode RPC로 Elysium에 배포하고, Streams로 스왑·이벤트 같은 실시간 온체인 데이터를 앱에 받아올 수 있습니다.",
+  "ts": 1797464822.210955,
+  "result": "sent"
+ },
+ {
+  "id": "2133621592106389611",
+  "quoted_id": null,
+  "url": "https://x.com/Enter_Elysium/status/2133621592106389611",
+  "summary": "Elysium이 첫 Elysium Precompiles Hackathon의 골드 스폰서로 Codex(@trycodex)를 발표했습니다. Codex는 Defined 등에서 Elysium 토큰 가격과 거래 데이터를 제공하는 데이터 업체입니다.",
+  "ts": 1797530456.630035,
+  "result": "sent"
+ },
+ {
+  "id": "2133652412078723546",
+  "quoted_id": "2133639593299771628",
+  "url": "https://x.com/flyest/status/2133652412078723546",
+  "summary": "Oxley Markets 측이 첫 경매가 약 2배 초과 청약됐지만, 유니스왑 도입 전에 설계된 유동성 커브 탓에 라우터와 봇이 풀을 찾지 못해 동력을 잃었다고 인정했습니다. 앞으로는 Elysium의 Uniswap v4 풀에서 출시하고, 런치 모드와 마켓 관리 도구를 추가하며 트레이딩 인프라 업체와 제휴하겠다고 밝혔습니다.",
+  "ts": 1797552068.87295,
+  "result": "sent"
+ },
+ {
+  "id": "2133864866922271207",
+  "quoted_id": null,
+  "url": "https://x.com/kucoincom/status/2133864866922271207",
+  "summary": "KuCoin이 Kinetiq(KNTQ)를 주제로 한 커뮤니티 퀴즈 이벤트 'Brain Gainz'를 공지했습니다. 12월 18일 10:00(UTC)에 KuCoin 메인 그룹에서 열리며, 참여자에게 보상을 줍니다.",
+  "ts": 1797595216.600964,
+  "result": "sent"
+ },
+ {
+  "id": "2133867341071175818",
+  "quoted_id": null,
+  "url": "https://x.com/Yaki_fomoArt/status/2133867341071175818",
+  "summary": "Hyperliquid 빌더 생태계를 정리한 분석 스레드입니다. 최근 30일 빌더 경유 거래량 480억 달러, 누적 빌더 수수료 1억 5,100만 달러 등 지표를 소개하며, Elysium을 HyperCore와의 결합성을 높인 첫 L2로, Kinetiq의 markets_xyz와 Equator·Hermes·Yutori 등을 Elysium 생태계 프로젝트로 언급합니다.",
+  "ts": 1797595315.936264,
+  "result": "sent"
+ },
+ {
+  "id": "2134093432532385903",
+  "quoted_id": null,
+  "url": "https://x.com/DennisFurrer/status/2134093432532385903",
+  "summary": "한 해커톤 개발자에 따르면 HyperCore 프리컴파일 EL1Read가 별도 공지 없이 Elysium 테스트넷 블록 36723025에서 활성화됐습니다. 이 개발자는 블록별 HyperCore 데이터와 0xe15 상태 프리컴파일을 해독해 df-elysium-core 1.2.0 라이브러리로 공개했습니다.",
+  "ts": 1797660073.07062,
+  "result": "sent"
+ },
+ {
+  "id": "2134165645294182896",
+  "quoted_id": "2134010983299666422",
+  "url": "https://x.com/pranaycrypto/status/2134165645294182896",
+  "summary": "Elysium이 최근 30일 동안 애플리케이션 수수료 960만 달러를 기록해 Avalanche(880만 달러), Optimism, Monad, Sui를 앞섰다는 비교 글입니다. 네트워크 가스비도 46.4만 달러로 Avalanche(43.6만 달러)를 넘었고, 가스비의 50%는 $KNTQ 바이백에 쓰인다고 설명합니다. 작성자의 의견이 섞인 글입니다.",
+  "ts": 1797679881.041113,
+  "result": "sent"
+ }
+]
