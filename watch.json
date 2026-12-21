@@ -16,13 +16,6 @@
  "chiefkeith1000": "2133683799003455896",
  "sent": [
   {
-   "id": "2133930332575699162",
-   "quoted_id": null,
-   "url": "https://x.com/Enter_Elysium/status/2133930332575699162",
-   "summary": "Elysium, CoinGecko\ub97c \ud574\ucee4\ud1a4 \uc2e4\ubc84 \uc2a4\ud3f0\uc11c\ub85c \ub9de\uc774",
-   "ts": 1797603757.5429873
-  },
-  {
    "id": "2133952139919499754",
    "quoted_id": null,
    "url": "https://x.com/0xOmnia/status/2133952139919499754",
@@ -63,6 +56,13 @@
    "url": "https://x.com/MontraXYZ/status/2135005715022450721",
    "summary": "Montra, \uc18c\uac01\u00b7\uc2a4\ud14c\uc774\ud0b9 \ud569\uacc4 $3.54M",
    "ts": 1797861305.2766144
+  },
+  {
+   "id": "2135021846093582592",
+   "quoted_id": null,
+   "url": "https://x.com/Enter_Elysium/status/2135021846093582592",
+   "summary": "Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4, MCG Live\uc640 \ud568\uaed8 \ubc29\uc1a1 \uc9c4\ud589",
+   "ts": 1797863878.9190867
   }
  ],
  "skipped": [
