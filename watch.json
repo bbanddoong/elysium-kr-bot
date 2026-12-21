@@ -4,16 +4,16 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2134852165919207517",
  "heartbeat": {
-  "at": "2026-12-21T14:44:03Z",
-  "offset": 366424577,
-  "updates_seen": 4,
-  "since": "2026-12-21T13:53:32Z"
+  "at": "2026-12-21T14:48:51Z",
+  "offset": null,
+  "updates_seen": 0,
+  "since": "2026-12-21T14:48:49Z"
  },
  "errors": [
   "12-21 01:13 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2133683799003455896",
+ "chiefkeith1000": "2135024397832622341",
  "sent": [
   {
    "id": "2133952139919499754",
@@ -80,6 +80,11 @@
    "id": "2133603495387566468",
    "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
    "at": "12-18 01:50"
+  },
+  {
+   "id": "2135024397832622341",
+   "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
+   "at": "12-21 23:48"
   }
  ]
 }
