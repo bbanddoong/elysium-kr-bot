@@ -16,20 +16,6 @@
  "chiefkeith1000": "2135024397832622341",
  "sent": [
   {
-   "id": "2133952139919499754",
-   "quoted_id": null,
-   "url": "https://x.com/0xOmnia/status/2133952139919499754",
-   "summary": "Kinetiq, \ud504\ub77c\uc774\ube57 \ub77c\uc6b4\ub4dc \uc9c0\ubd84 20% \uc774\uc0c1 \ubc14\uc774\ubc31 \uc644\ub8cc",
-   "ts": 1797609295.6249955
-  },
-  {
-   "id": "2133977215507534225",
-   "quoted_id": null,
-   "url": "https://x.com/Enter_Elysium/status/2133977215507534225",
-   "summary": "Umia, \uc81c1\ud68c Elysium Precompiles \ud574\ucee4\ud1a4 \uc2e4\ubc84 \uc2a4\ud3f0\uc11c \ud569\ub958",
-   "ts": 1797614899.72132
-  },
-  {
    "id": "2134101517367943461",
    "quoted_id": null,
    "url": "https://x.com/equatormarkets/status/2134101517367943461",
@@ -63,6 +49,13 @@
    "url": "https://x.com/Enter_Elysium/status/2135021846093582592",
    "summary": "Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4, MCG Live\uc640 \ud568\uaed8 \ubc29\uc1a1 \uc9c4\ud589",
    "ts": 1797863878.9190867
+  },
+  {
+   "id": "2135074112586568003",
+   "quoted_id": null,
+   "url": "https://x.com/Enter_Elysium/status/2135074112586568003",
+   "summary": "Elysium, \uccab Precompiles \ud574\ucee4\ud1a4 Silver \uc2a4\ud3f0\uc11c\ub85c Zerion \ud569\ub958",
+   "ts": 1797876347.8601844
   }
  ],
  "skipped": [
