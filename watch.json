@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2133604438518735226",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2133952139919499754",
+ "0xOmnia": "2134852165919207517",
  "heartbeat": {
-  "at": "2026-12-21T03:19:45Z",
+  "at": "2026-12-21T03:30:09Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-21T02:49:24Z"
@@ -15,69 +15,6 @@
  "chiefkeith1000:uid": "1897361041832738816",
  "chiefkeith1000": "2133683799003455896",
  "sent": [
-  {
-   "id": "2133522026359140714",
-   "quoted_id": "2132879735617446115",
-   "url": "https://x.com/harmonixfi/status/2133522026359140714",
-   "summary": "Harmonix, Elysium Precompiles \ud574\ucee4\ud1a4\uc5d0 Arbitrage Hook\uc73c\ub85c \ucc38\uac00",
-   "ts": 1797507841.8727536
-  },
-  {
-   "id": "2133459271798898839",
-   "quoted_id": null,
-   "url": "https://x.com/0xOmnia/status/2133459271798898839",
-   "summary": "[\uc81c\ubaa9 \ubbf8\uc815: \uc601\uc0c1 \ub0b4\uc6a9 \ud655\uc778 \ud544\uc694]",
-   "ts": 1797507863.5543332
-  },
-  {
-   "id": "2133474096847450424",
-   "quoted_id": "2133261022601544130",
-   "url": "https://x.com/0xOmnia/status/2133474096847450424",
-   "summary": "Cognition, Zellic\u00b7V12 \uc778\uc218",
-   "ts": 1797507878.981172
-  },
-  {
-   "id": "2133587952789758148",
-   "quoted_id": "2133569317073457512",
-   "url": "https://x.com/0xOmnia/status/2133587952789758148",
-   "summary": "Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4, \ube4c\ub4dc \uc544\uc774\ub514\uc5b4 \uc81c\uc548",
-   "ts": 1797522018.3336558
-  },
-  {
-   "id": "2133595694141501757",
-   "quoted_id": null,
-   "url": "https://x.com/Enter_Elysium/status/2133595694141501757",
-   "summary": "Novora, \uccab Elysium Precompiles \ud574\ucee4\ud1a4 \uc2e4\ubc84 \uc2a4\ud3f0\uc11c\ub85c \ucc38\uc5ec",
-   "ts": 1797524086.937531
-  },
-  {
-   "id": "2133604438518735226",
-   "quoted_id": "2133574207921610820",
-   "url": "https://x.com/Kinetiq_xyz/status/2133604438518735226",
-   "summary": "Maestro One, Elysium \uc9c0\uc6d0 \uc2dc\uc791",
-   "ts": 1797526199.62283
-  },
-  {
-   "id": "2133671882771583193",
-   "quoted_id": "2133599625244283303",
-   "url": "https://x.com/0xOmnia/status/2133671882771583193",
-   "summary": "Hyperliquid \uc704\uc5d0 \uad6c\ucd95\ub41c Elysium\uc774 \ub2e4\ub978 \uccb4\uc778\uacfc \ub2e4\ub978 \uc810",
-   "ts": 1797542189.5107198
-  },
-  {
-   "id": "2133683799003455896",
-   "quoted_id": "2133648975198826735",
-   "url": "https://x.com/chiefkeith1000/status/2133683799003455896",
-   "summary": "\uc55e\uc73c\ub85c \uba87 \ub2ec \ub3d9\uc548 Elysium \uc0dd\ud0dc\uacc4\ub97c \uc911\uc2ec\uc73c\ub85c \uc628\uccb4\uc778 \ubb38\ud654\uac00 \ubc14\ub00c\ub294 \ubaa8\uc2b5\uc744 \ubcf4\uac8c \ub420 \uac83\uc785\ub2c8\ub2e4.",
-   "ts": 1797545250.3670819
-  },
-  {
-   "id": "2133574207921610820",
-   "quoted_id": null,
-   "url": "https://x.com/MaestroBots/status/2133574207921610820",
-   "summary": "Maestro One, Elysium \ud1a0\ud070 \uac70\ub798 \uc9c0\uc6d0",
-   "ts": 1797558607.5982249
-  },
   {
    "id": "2133840274510021097",
    "quoted_id": "2132879735617446115",
@@ -119,6 +56,13 @@
    "url": "https://x.com/equatormarkets/status/2134474721261388252",
    "summary": "Equator, \ud2b8\ub808\uc774\ub529 \ub300\ud68c The Gravity Games \uac1c\ucd5c",
    "ts": 1797742600.9929395
+  },
+  {
+   "id": "2134852165919207517",
+   "quoted_id": "2134697784636846404",
+   "url": "https://x.com/0xOmnia/status/2134852165919207517",
+   "summary": "Elysium\uc5d0\uc11c Wintermute \ub871\u00b7\uc20f \uac00\ub2a5",
+   "ts": 1797823808.532883
   }
  ],
  "skipped": [
