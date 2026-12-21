@@ -16,13 +16,6 @@
  "chiefkeith1000": "2133683799003455896",
  "sent": [
   {
-   "id": "2133840274510021097",
-   "quoted_id": "2132879735617446115",
-   "url": "https://x.com/equatormarkets/status/2133840274510021097",
-   "summary": "Equator, Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4 \ucc38\uac00 \uc2e0\uccad",
-   "ts": 1797585019.1802342
-  },
-  {
    "id": "2133930332575699162",
    "quoted_id": null,
    "url": "https://x.com/Enter_Elysium/status/2133930332575699162",
@@ -63,6 +56,13 @@
    "url": "https://x.com/0xOmnia/status/2134852165919207517",
    "summary": "Elysium\uc5d0\uc11c Wintermute \ub871\u00b7\uc20f \uac00\ub2a5",
    "ts": 1797823808.532883
+  },
+  {
+   "id": "2135005715022450721",
+   "quoted_id": null,
+   "url": "https://x.com/MontraXYZ/status/2135005715022450721",
+   "summary": "Montra, \uc18c\uac01\u00b7\uc2a4\ud14c\uc774\ud0b9 \ud569\uacc4 $3.54M",
+   "ts": 1797861305.2766144
   }
  ],
  "skipped": [
