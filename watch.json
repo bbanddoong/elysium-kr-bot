@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2133604438518735226",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2135250301582221625",
+ "0xOmnia": "2135506645358633355",
  "heartbeat": {
-  "at": "2026-12-22T22:42:08Z",
+  "at": "2026-12-22T22:52:30Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-22T22:11:45Z"
@@ -63,6 +63,13 @@
    "url": "https://x.com/Enter_Elysium/status/2135396396828373163",
    "summary": "Cantina, \uccab Elysium Precompiles \ud574\ucee4\ud1a4 \ube0c\ub860\uc988 \uc2a4\ud3f0\uc11c\ub85c \ucc38\uc5ec",
    "ts": 1797953227.048896
+  },
+  {
+   "id": "2135506645358633355",
+   "quoted_id": "2135505826530165242",
+   "url": "https://x.com/0xOmnia/status/2135506645358633355",
+   "summary": "LiquidV, $LIQDV \ud558\uc774\ud37c\ub9ac\ud034\ub4dc \ud604\ubb3c \uac70\ub798 \uc2dc\uc791",
+   "ts": 1797979949.6943834
   }
  ],
  "skipped": [
