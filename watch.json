@@ -16,13 +16,6 @@
  "chiefkeith1000": "2135024397832622341",
  "sent": [
   {
-   "id": "2134474721261388252",
-   "quoted_id": null,
-   "url": "https://x.com/equatormarkets/status/2134474721261388252",
-   "summary": "Equator, \ud2b8\ub808\uc774\ub529 \ub300\ud68c The Gravity Games \uac1c\ucd5c",
-   "ts": 1797742600.9929395
-  },
-  {
    "id": "2134852165919207517",
    "quoted_id": "2134697784636846404",
    "url": "https://x.com/0xOmnia/status/2134852165919207517",
@@ -70,6 +63,13 @@
    "url": "https://x.com/0xOmnia/status/2135506645358633355",
    "summary": "LiquidV, $LIQDV \ud558\uc774\ud37c\ub9ac\ud034\ub4dc \ud604\ubb3c \uac70\ub798 \uc2dc\uc791",
    "ts": 1797979949.6943834
+  },
+  {
+   "id": "2135763862632960045",
+   "quoted_id": null,
+   "url": "https://x.com/Enter_Elysium/status/2135763862632960045",
+   "summary": "Blocktronics, Elysium Precompiles \ud574\ucee4\ud1a4 \ube0c\ub860\uc988 \uc2a4\ud3f0\uc11c \ud569\ub958",
+   "ts": 1798041106.79305
   }
  ],
  "skipped": [
