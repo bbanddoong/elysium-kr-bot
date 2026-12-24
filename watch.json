@@ -1,10 +1,10 @@
 {
  "Kinetiq_xyz:uid": "1839015175782813697",
- "Kinetiq_xyz": "2133604438518735226",
+ "Kinetiq_xyz": "2136207736375247328",
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2135506645358633355",
  "heartbeat": {
-  "at": "2026-12-24T21:03:09Z",
+  "at": "2026-12-24T21:13:47Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-24T20:22:47Z"
@@ -13,29 +13,8 @@
   "12-24 01:14 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
- "chiefkeith1000": "2135024397832622341",
+ "chiefkeith1000": "2136208670459580759",
  "sent": [
-  {
-   "id": "2135005715022450721",
-   "quoted_id": null,
-   "url": "https://x.com/MontraXYZ/status/2135005715022450721",
-   "summary": "Montra, \uc18c\uac01\u00b7\uc2a4\ud14c\uc774\ud0b9 \ud569\uacc4 $3.54M",
-   "ts": 1797861305.2766144
-  },
-  {
-   "id": "2135021846093582592",
-   "quoted_id": null,
-   "url": "https://x.com/Enter_Elysium/status/2135021846093582592",
-   "summary": "Elysium \ud504\ub9ac\ucef4\ud30c\uc77c \ud574\ucee4\ud1a4, MCG Live\uc640 \ud568\uaed8 \ubc29\uc1a1 \uc9c4\ud589",
-   "ts": 1797863878.9190867
-  },
-  {
-   "id": "2135074112586568003",
-   "quoted_id": null,
-   "url": "https://x.com/Enter_Elysium/status/2135074112586568003",
-   "summary": "Elysium, \uccab Precompiles \ud574\ucee4\ud1a4 Silver \uc2a4\ud3f0\uc11c\ub85c Zerion \ud569\ub958",
-   "ts": 1797876347.8601844
-  },
   {
    "id": "2135056533960667229",
    "quoted_id": null,
@@ -70,6 +49,27 @@
    "url": "https://x.com/MontraXYZ/status/2135819676194050142",
    "summary": "Montra, Elysium\uc5d0\uc11c\uc758 2026\ub144 \ud68c\uace0",
    "ts": 1798092519.7899897
+  },
+  {
+   "id": "2136207730172137943",
+   "quoted_id": "2136200056944607393",
+   "url": "https://x.com/Kinetiq_xyz/status/2136207730172137943",
+   "summary": "Elysium, \ud14c\uc2a4\ud2b8\ub137\uc5d0 \ud504\ub9ac\ucef4\ud30c\uc77c \uc54c\ud30c \ucd9c\uc2dc",
+   "ts": 1798146805.060672
+  },
+  {
+   "id": "2136207733829546206",
+   "quoted_id": "2132879735617446115",
+   "url": "https://x.com/Kinetiq_xyz/status/2136207733829546206",
+   "summary": "Elysium \uccab Precompiles \ud574\ucee4\ud1a4, \uc0c1\uae08 $100,000+",
+   "ts": 1798146817.4272087
+  },
+  {
+   "id": "2136207736375247328",
+   "quoted_id": null,
+   "url": "https://x.com/Kinetiq_xyz/status/2136207736375247328",
+   "summary": "Elysium Precompiles \ud574\ucee4\ud1a4, \ub4f1\ub85d \ube4c\ub354 475\uba85 \ub3cc\ud30c",
+   "ts": 1798146826.862128
   }
  ],
  "skipped": [
@@ -97,6 +97,11 @@
    "id": "2135250301582221625",
    "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
    "at": "12-22 14:55"
+  },
+  {
+   "id": "2136208670459580759",
+   "why": "\uc774\ubbf8 \ubcf4\ub0b8 \uae00\uc744 \uc778\uc6a9\ud55c \uae00",
+   "at": "12-25 06:13"
   }
  ]
 }
