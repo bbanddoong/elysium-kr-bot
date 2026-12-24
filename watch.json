@@ -16,13 +16,6 @@
  "chiefkeith1000": "2135024397832622341",
  "sent": [
   {
-   "id": "2134852165919207517",
-   "quoted_id": "2134697784636846404",
-   "url": "https://x.com/0xOmnia/status/2134852165919207517",
-   "summary": "Elysium\uc5d0\uc11c Wintermute \ub871\u00b7\uc20f \uac00\ub2a5",
-   "ts": 1797823808.532883
-  },
-  {
    "id": "2135005715022450721",
    "quoted_id": null,
    "url": "https://x.com/MontraXYZ/status/2135005715022450721",
@@ -70,6 +63,13 @@
    "url": "https://x.com/Enter_Elysium/status/2135763862632960045",
    "summary": "Blocktronics, Elysium Precompiles \ud574\ucee4\ud1a4 \ube0c\ub860\uc988 \uc2a4\ud3f0\uc11c \ud569\ub958",
    "ts": 1798041106.79305
+  },
+  {
+   "id": "2135819676194050142",
+   "quoted_id": null,
+   "url": "https://x.com/MontraXYZ/status/2135819676194050142",
+   "summary": "Montra, Elysium\uc5d0\uc11c\uc758 2026\ub144 \ud68c\uace0",
+   "ts": 1798092519.7899897
   }
  ],
  "skipped": [
