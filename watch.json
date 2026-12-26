@@ -4,13 +4,13 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2136212473799987409",
  "heartbeat": {
-  "at": "2026-12-26T01:09:34Z",
+  "at": "2026-12-26T01:17:13Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-26T00:59:27Z"
  },
  "errors": [
-  "12-25 01:13 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
+  "12-26 01:17 getUpdates: Telegram getUpdates \uc2e4\ud328: Too Many Requests: retry after 5"
  ],
  "chiefkeith1000:uid": "1897361041832738816",
  "chiefkeith1000": "2136208670459580759",
