@@ -4,10 +4,10 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2136212473799987409",
  "heartbeat": {
-  "at": "2026-12-26T18:27:14Z",
+  "at": "2026-12-26T18:32:00Z",
   "offset": null,
   "updates_seen": 0,
-  "since": "2026-12-26T17:36:39Z"
+  "since": "2026-12-26T18:31:58Z"
  },
  "errors": [
   "12-26 01:17 getUpdates: Telegram getUpdates \uc2e4\ud328: Too Many Requests: retry after 5",
