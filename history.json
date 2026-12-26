@@ -1,0 +1,26 @@
+[
+ {
+  "id": "2135624458060890340",
+  "quoted_id": null,
+  "url": "https://x.com/todayindefi/status/2135624458060890340",
+  "summary": "todayindefi의 주간 성장 프로젝트 정리 글로, Kinetiq(KNTQ)는 L2 수익의 절반(하루 약 2,900~3,800달러)을 KNTQ 매수에 쓰고 있으며 12월 27일 약 260만 달러 규모의 KNTQ 언락이 예정되어 있다고 전했습니다. 공식 발표가 아닌 제3자의 정리 글입니다.",
+  "ts": 1798027290.066817,
+  "result": "sent"
+ },
+ {
+  "id": "2135939946581995635",
+  "quoted_id": null,
+  "url": "https://x.com/DennisFurrer/status/2135939946581995635",
+  "summary": "Elysium 테스트넷에서 HyperCore 읽기 기능(0x800, 0x80f 프리컴파일)이 활성화되어 가격·잔고·마진·최우선 호가를 조회할 수 있고, 21개 중 20개가 HyperEVM과 일치한다고 개발자가 전했습니다. 트랜잭션이 access list에 읽기를 선언하지 않으면 revert되며, 관련 기능은 df-elysium-core 1.4.0-beta에 반영됐습니다.",
+  "ts": 1798092066.825685,
+  "result": "sent"
+ },
+ {
+  "id": "2136395574635348325",
+  "quoted_id": "2136385056423727191",
+  "url": "https://x.com/MomentumKevin/status/2136395574635348325",
+  "summary": "MomentumKevin이 Elysium에 대한 비판 의견을 올렸습니다. HyperEVM에는 가스 혼잡 문제가 없었고, Elysium의 속도는 봇·스나이퍼에게 유리하며, 사용자는 거래마다 Ascend에 2% 수수료를 낸다는 주장입니다. 공식 발표가 아닌 개인 의견 글입니다.",
+  "ts": 1798200110.56066,
+  "result": "sent"
+ }
+]
