@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2137579307941990834",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2137577667318661181",
+ "0xOmnia": "2137922611606589572",
  "heartbeat": {
-  "at": "2026-12-29T14:36:25Z",
+  "at": "2026-12-29T14:46:45Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-29T13:55:36Z"
@@ -28,6 +28,13 @@
    "url": "https://x.com/Enter_Elysium/status/2137575139525165547",
    "summary": "Elysium, Umbra \uae30\ubc18 \ud3ec\uc2a4\ud2b8 \ud000\ud140 \ud504\ub77c\uc774\ubc84\uc2dc \uae30\ub2a5 \ucd9c\uc2dc",
    "ts": 1798503342.7676845
+  },
+  {
+   "id": "2137922611606589572",
+   "quoted_id": "2137919173057827119",
+   "url": "https://x.com/0xOmnia/status/2137922611606589572",
+   "summary": "Oyster, Elysium \ucd9c\uc2dc \uc608\uace0",
+   "ts": 1798555604.8232532
   }
  ],
  "skipped": [
