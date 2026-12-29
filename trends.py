@@ -438,12 +438,13 @@ def write_drafts(posts):
 
     chains = factcheck.trace(posts)
     chain_list = [chains[p["id"]] for p in posts]
-    checks, down = factcheck.check([factcheck.chain_text(c) for c in chain_list])
+    checks, down = factcheck.check([factcheck.chain_text(c) for c in chain_list],
+                                   [factcheck.chain_images(c) for c in chain_list])
     content = []
     for i, (p, c) in enumerate(zip(posts, chain_list)):
         content.append({"type": "text", "text": f"[{i}] " + factcheck.chain_text(c)
                         + "\n\n" + factcheck.verdict_block(checks[i])})
-        for url in [u for x in c[:2] for u in x["images"]][:3]:
+        for _, url in factcheck.chain_images(c):  # 수치를 뽑을 때 본 이미지와 같은 범위
             content.append({"type": "image", "source": {"type": "url", "url": url}})
     content.append({"type": "text", "text": "위 글마다 공지 초안을 써 주세요. 레퍼런스 링크는 [번호] 글의 URL입니다."})
     items = ask_claude(DRAFT_SYSTEM, content, ["draft", "skip"])

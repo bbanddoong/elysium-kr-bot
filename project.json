@@ -17,10 +17,10 @@
   "ecosystem_shoutout_days": 7,
 
   "fact_check": {
-    "_설명": "tier1_accounts는 수치를 그대로 가져와도 되는 리서치사·크립토 미디어 계정, official_accounts는 공식 계정입니다. 자유롭게 고쳐 쓰세요.",
+    "_설명": "tier1_accounts는 수치를 그대로 가져와도 되는 리서치사·크립토 미디어 계정, official_accounts는 공식 계정입니다($KNTQ 공급량·투자자·바이백 수치는 이 계정 글만). 추적 계정(watch_accounts)은 수치를 일반 계정처럼 확인하지만 계정 검증 안내는 하지 않습니다. 자유롭게 고쳐 쓰세요.",
     "tier1_accounts": ["DefiLlama", "MessariCrypto", "TheBlock__", "Blockworks_", "CoinDesk", "Cointelegraph",
                        "tokenterminal", "artemis__xyz", "KaikoData", "glassnode", "Delphi_Digital", "nansen_ai"],
-    "official_accounts": ["Enter_Elysium", "Kinetiq_xyz", "0xOmnia", "chiefkeith1000"],
+    "official_accounts": ["Enter_Elysium", "Kinetiq_xyz"],
     "new_account_days": 180,
     "tolerance": 0.10,
     "defillama_chain_keys": ["Elysium", "elysium-kinetiq"],

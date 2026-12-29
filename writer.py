@@ -84,6 +84,7 @@ def claude_write(content, use_web):
     skip = re.search(r"<skip>(.*?)</skip>", text, re.S)
     if skip and "<draft>" not in text:
         return None, skip.group(1).strip() or "전할 내용이 없음"
+    m = re.search(r"<draft>(.*?)</draft>", text, re.S)
     draft = (m.group(1) if m else text).strip()
     if not draft:
         raise RuntimeError("초안이 비어 있습니다")
@@ -149,7 +150,8 @@ def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입�
             if x_ids else []
         chains = factcheck.trace(tweets) if tweets else {}
         chain_list = [chains[t["id"]] for t in tweets]
-        checks, down = factcheck.check([factcheck.chain_text(c) for c in chain_list]) if tweets else ([], "")
+        checks, down = factcheck.check([factcheck.chain_text(c) for c in chain_list],
+                                       [factcheck.chain_images(c) for c in chain_list]) if tweets else ([], "")
         content = [{"type": "text", "text": f"관리자 메시지:\n{text or '(없음)'}"}]
         if prev_draft:
             content.append({"type": "text", "text": f"이전 초안:\n{prev_draft}"})
@@ -158,7 +160,7 @@ def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입�
         for c, results in zip(chain_list, checks):
             content.append({"type": "text", "text": "X " + factcheck.chain_text(c)
                             + "\n\n" + factcheck.verdict_block(results)})
-            for url in [u for x in c[:2] for u in x["images"]][:3]:
+            for _, url in factcheck.chain_images(c):  # 수치를 뽑을 때 본 이미지와 같은 범위
                 content.append({"type": "image", "source": {"type": "url", "url": url}})
         for u in web:
             content.append({"type": "text", "text": f"웹페이지 (web_fetch로 읽어 주세요): {u}"})
@@ -182,10 +184,10 @@ def handle(msg, text, prev_draft, label="✍️ 공지 초안을 쓰는 중입�
             # 웹페이지·캡처: 초안에 들어간 수치를 확인한다
             post, down = factcheck.check([f"(관리자가 보낸 {'웹페이지' if web else '캡처'}로 쓴 초안)\n{draft}"])
             results = post[0]
-        had_source = bool(prev_draft) and any(factcheck.SOURCE_LINE_RE.match(l.strip())
-                                              for l in prev_draft.split("\n"))
-        draft, warn = factcheck.finish(draft, results, had_source_line=had_source)
-        note = factcheck.memo(chain_list, results, warn, down)
+        draft, warn = factcheck.finish(draft, results, prev_draft=prev_draft)
+        # X 링크와 함께 직접 보낸 사진은 수치를 뽑을 때 보지 못했다
+        note = factcheck.memo(chain_list, results, warn, down,
+                              unchecked_images=bool(msg.get("photo")) and bool(tweets))
 
         # 미리보기에 붙일 미디어: 직접 붙인 것 → 고치는 초안의 것 → X 원문 → 웹페이지 대표 이미지
         # 캡처는 초안 재료일 뿐이라 미리보기에 붙이지 않는다

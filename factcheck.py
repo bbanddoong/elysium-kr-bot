@@ -50,11 +50,17 @@ def _lower_set(names):
 
 TIER1 = _lower_set(project.TIER1_ACCOUNTS)
 OFFICIAL = _lower_set(project.OFFICIAL_ACCOUNTS)
+# 관리자가 골라 추적하는 계정 (공식·티어 1이 아니면 수치는 일반 계정처럼 확인하되, 계정 검증은 묻지 않는다)
+TRACKED = _lower_set(a.split(":")[0] for a in project.WATCH_ACCOUNTS)
 
 
 def account_kind(handle):
     h = (handle or "").lstrip("@").lower()
-    return "official" if h in OFFICIAL else "tier1" if h in TIER1 else "general"
+    if h in OFFICIAL:
+        return "official"
+    if h in TIER1:
+        return "tier1"
+    return "tracked" if h in TRACKED else "general"
 
 
 def account_age_days(p):
@@ -95,7 +101,7 @@ def trace(posts):
 
 
 def describe_account(p):
-    kind = {"official": "공식", "tier1": "티어 1", "general": "일반"}[account_kind(p["author"])]
+    kind = {"official": "공식", "tier1": "티어 1", "tracked": "추적 계정", "general": "일반"}[account_kind(p["author"])]
     age = account_age_days(p)
     if age is None:
         return f"@{p['author']} ({kind})"
@@ -225,7 +231,11 @@ def llama_page(c):
     subject = c.get("subject") or project.NAME
     if c.get("subject_type") == "chain" or subject.lower() == project.NAME.lower():
         return f"https://defillama.com/chain/{project.LLAMA_CHAIN_KEYS[0] if subject.lower() == project.NAME.lower() else subject}"
-    return "https://defillama.com"
+    try:
+        slug, _ = _protocol_slug(subject)  # 이미 읽은 목록이라 다시 묻지 않는다
+    except LlamaDown:
+        slug = None
+    return f"https://defillama.com/protocol/{slug}" if slug else "https://defillama.com"
 
 
 def llama_probe():
@@ -252,16 +262,31 @@ EXTRACT_SYSTEM = f"""당신은 {project.COMMUNITY} 공지 채널의 팩트체커
   dex_volume, perp_volume, token_supply, investors(투자·라운드), buyback, other 중 하나
 - period: 24h, 7d, 30d, all(누적), current(TVL·공급량처럼 지금 값), none(기간이 글에 없음) 중 하나
 - value: 숫자만, 단위를 풀어서 (예: $9.6M → 9600000, 46.4만 달러 → 464000)
-- unit: USD, percent, count, 또는 토큰 심볼 (예: HYPE)"""
+- unit: USD, percent, count, 또는 토큰 심볼 (예: HYPE)
+이미지(차트·표·캡처) 속 수치도 뽑습니다. 이미지 앞에 적힌 계정이 그 이미지를 올린 계정입니다 (said_by)."""
 
 CLAIM_FIELDS = ["claim", "said_by", "subject", "subject_type", "metric", "period", "value", "unit"]
 
 
-def extract_claims(texts):
-    """texts: [묶음 글]. {묶음 번호: [주장]}"""
+MAX_IMAGES = 3  # 묶음마다 Claude에게 보여 줄 이미지 수 (초안 쓸 때와 같게)
+
+
+def chain_images(chain):
+    """[(올린 계정, 이미지 주소)] — 글과 인용 원문의 이미지 (초안을 쓸 때 보여 주는 것과 같은 범위)."""
+    return [(x["author"], u) for x in chain[:2] for u in x.get("images", [])][:MAX_IMAGES]
+
+
+def extract_claims(texts, images=None):
+    """texts: [묶음 글], images: [[(계정, 이미지 주소)]] (묶음마다). {묶음 번호: [주장]}"""
     if not texts:
         return {}
-    content = "\n\n".join(f"[{i}]\n{t}" for i, t in enumerate(texts))
+    images = images or [[] for _ in texts]
+    content = []
+    for i, t in enumerate(texts):
+        content.append({"type": "text", "text": f"[{i}]\n{t}"})
+        for author, url in images[i] if i < len(images) else []:
+            content.append({"type": "text", "text": f"([{i}] @{author} 글의 이미지)"})
+            content.append({"type": "image", "source": {"type": "url", "url": url}})
     items = trends.ask_claude(EXTRACT_SYSTEM, content, CLAIM_FIELDS)
     out = {}
     for it in items:
@@ -338,11 +363,11 @@ def judge(c, llama_state):
     return r
 
 
-def check(texts):
-    """[묶음 글] → ([[판정]] 묶음 순서대로, DefiLlama 접속 실패 문구).
+def check(texts, images=None):
+    """[묶음 글] → ([[판정]] 묶음 순서대로, DefiLlama 접속 실패 문구). images: 묶음마다 [(계정, 주소)].
     수치 뽑기가 실패하면 그 묶음은 [{"error": ...}] 하나로 돌려준다 (초안은 검증 없이 쓰고 메모에 적는다)."""
     try:
-        claims = extract_claims(texts)
+        claims = extract_claims(texts, images)
     except Exception as e:
         print(f"  ! 수치 뽑기 실패 (검증 없이 진행): {e}")
         return [[{"error": str(e)[:200]}] for _ in texts], ""
@@ -416,8 +441,10 @@ def strip_source_line(draft):
     return "\n".join(l for l in draft.strip().split("\n") if not SOURCE_LINE_RE.match(l.strip())).strip()
 
 
-def finish(draft, results, had_source_line=False):
+def finish(draft, results, prev_draft=""):
     """뺀 수치가 남았으면 지우고, DefiLlama로 확인한 수치가 남아 있으면 맨 아래에 출처 줄을 붙인다.
+    prev_draft: 답장으로 고치는 경우의 이전 초안. 이전 초안에 출처 줄이 있었으면, 이전 초안의 수치가
+    고친 초안에 하나라도 남을 때만 출처 줄을 유지한다 (관리자가 새로 넣은 수치는 DefiLlama 확인이 아님).
     (초안, 경고 문구) 를 돌려준다. 경고는 메모에 쓴다."""
     warn = ""
     results = [r for r in results if "error" not in r]
@@ -430,17 +457,22 @@ def finish(draft, results, had_source_line=False):
     nums = numbers_in(body)
     verified = [r for r in results if r.get("via") == "defillama"
                 and any(abs(n - r["value"]) <= abs(r["value"]) * 0.01 for n in nums)]
-    if verified or (had_source_line and nums):
+    carried = False
+    if prev_draft and any(SOURCE_LINE_RE.match(l.strip()) for l in prev_draft.split("\n")):
+        prev_nums = [n for n in numbers_in(strip_source_line(prev_draft)) if n >= 100]  # 날짜 같은 작은 수 제외
+        carried = any(abs(n - pn) <= pn * 0.01 for n in nums for pn in prev_nums)
+    if verified or carried:
         body += "\n\n" + SOURCE_LINE
     return body, warn
 
 
-def memo(chains, results, warn="", llama_down=""):
-    """초안과 따로 보내는 검증 메모 (게시되지 않음). 보낼 내용이 없으면 빈 문자열."""
+def memo(chains, results, warn="", llama_down="", unchecked_images=False):
+    """초안과 따로 보내는 검증 메모 (게시되지 않음). 보낼 내용이 없으면 빈 문자열.
+    unchecked_images: 봇이 볼 수 없었던 이미지가 있으면 True (그 속 수치는 확인하지 못했다고 적는다)."""
     failed = next((r["error"] for r in results if "error" in r), "")
     results = [r for r in results if "error" not in r]
     general = [p for c in chains for p in c if account_kind(p["author"]) == "general"]
-    if not (results or general or warn or failed):
+    if not (results or general or warn or failed or unchecked_images):
         return ""
     lines = ["🔎 검증 메모 (공지방에 올라가지 않습니다)"]
     if failed:
@@ -457,6 +489,8 @@ def memo(chains, results, warn="", llama_down=""):
         lines.append(f"⚠️ DefiLlama 접속 실패: {llama_down[:120]}. 확인할 수치를 뺐으니 필요하면 직접 확인해 넣어 주세요.")
     if warn:
         lines.append(warn)
+    if unchecked_images:
+        lines.append("⚠️ 첨부 이미지 속 수치는 확인하지 못했습니다. 초안에 이미지 수치가 있으면 직접 확인해 주세요.")
     if general:
         lines.append("직접 확인할 것: 일반 계정의 상호 팔로워, 유저네임 변경 이력 (프로필의 가입일을 누르면 보입니다)")
     pages = sorted({llama_page(r) for r in results if r.get("via") == "defillama"})

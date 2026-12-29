@@ -26,6 +26,8 @@ Elysium은 **텔레그램 공지방에만 게시**합니다 (`project.json`의 `
 2. **수치 확인:** 글 속 수치를 뽑아 아래처럼 정합니다
    - `$KNTQ` 공급량·투자자·바이백: 공식 계정(`fact_check.official_accounts`) 글에 있을 때만 남김
    - 공식·티어 1 계정(`fact_check.tier1_accounts`)이 쓴 수치: 그대로 남김
+   - 추적 계정(@0xOmnia, @chiefkeith1000 등 공식 목록에 없는 `watch_accounts`): 수치는 아래처럼 확인하되, 계정 검증 안내는 하지 않음
+   - 글과 인용 원문의 이미지(차트·표)도 같이 보고 수치를 뽑음 (글마다 최대 3장)
    - 그 밖의 수치: DefiLlama 값과 10%(`fact_check.tolerance`) 안이면 남기고, 기간이 없거나 못 찾거나 맞지 않으면 뺌
    - DefiLlama에 접속하지 못하면 그 수치는 빼고, 메모에 접속 실패를 적음
 3. **초안:** 남긴 수치만 쓰고, DefiLlama로 확인한 수치가 남으면 링크 아래에 `*Data source: DefiLlama`를 붙임
@@ -131,7 +133,7 @@ ecosystem 소식은 `ecosystem_shoutout_account`(@0xOmnia)가 최근 7일 안에
 | `footer_name` | `Elysium_KR` | 푸터 첫 줄. DM 고정 푸터를 알아보는 표시 |
 | `ecosystem_shoutout_account` | `0xOmnia` | 생태계 프로젝트 소식은 이 계정이 그 프로젝트를 언급·리포스트·인용했을 때만 초안을 씀. 비우면 이 조건 없음 |
 | `ecosystem_shoutout_days` | `7` | 위 계정의 최근 며칠 글까지 언급으로 볼지 |
-| `fact_check` | 티어 1 12개, 공식 4개 | 팩트체크 설정: `tier1_accounts`, `official_accounts`, `new_account_days`(180), `tolerance`(0.10), `defillama_chain_keys`, `defillama_chain_fees_protocol` |
+| `fact_check` | 티어 1 12개, 공식 2개 | 팩트체크 설정: `tier1_accounts`, `official_accounts`, `new_account_days`(180), `tolerance`(0.10), `defillama_chain_keys`, `defillama_chain_fees_protocol` |
 | `x_posting` | `false` | true면 공지방 글마다 "X에 올릴까요?" 승인 요청을 보냄. false면 텔레그램에만 게시 |
 | `footer_links` | 공지방, 채팅방 | 기본 푸터 둘째 줄의 [글자, 링크]. 앞의 두 글자가 든 줄을 푸터로 보고 X에는 빼고 올림 |
 
