@@ -15,6 +15,10 @@ project.json 항목
 - footer_links      : [글자, 링크] 목록. 푸터 둘째 줄 "공지방 | 채팅방 | X"가 된다.
                       앞의 두 글자(예: 공지방, 채팅방)가 들어간 줄을 푸터로 보고 X에는 빼고 올린다
 
+- fact_check        : 팩트체크 설정. tier1_accounts(수치를 그대로 써도 되는 계정), official_accounts(공식 계정),
+                      new_account_days, tolerance(DefiLlama와 차이 허용 비율), defillama_chain_keys,
+                      defillama_chain_fees_protocol
+
 워크플로 환경변수가 있으면 그 값이 우선한다: TRENDS_QUERY, WATCH_ACCOUNTS, WATCH_TG_CHANNELS
 """
 
@@ -35,6 +39,19 @@ X_POSTING = bool(CONFIG.get("x_posting", True))
 # 생태계 프로젝트 소식은 이 X 계정이 최근 N일 안에 언급·리포스트·인용했을 때만 초안을 쓴다 (비우면 끔)
 SHOUTOUT_ACCOUNT = (CONFIG.get("ecosystem_shoutout_account") or "").strip().lstrip("@")
 SHOUTOUT_DAYS = int(CONFIG.get("ecosystem_shoutout_days") or 7)
+
+# 팩트체크 (factcheck.py). 운영 가이드: 소싱 → 원출처 추적 → 데이터 검증 → 초안 → 관리자 승인
+_fc = CONFIG.get("fact_check") or {}
+# 수치를 그대로 가져와도 되는 X 계정 (리서치사·크립토 미디어). @ 없이
+TIER1_ACCOUNTS = [a.lstrip("@") for a in _fc.get("tier1_accounts", [])]
+# 공식 계정. $KNTQ 공급량·투자자·바이백 수치는 이 계정들 글에 있을 때만 쓴다
+OFFICIAL_ACCOUNTS = [a.lstrip("@") for a in _fc.get("official_accounts", [])]
+NEW_ACCOUNT_DAYS = int(_fc.get("new_account_days") or 180)  # 이보다 새 일반 계정은 메모에 "새 계정" 표시
+FACT_TOLERANCE = float(_fc.get("tolerance") or 0.10)  # DefiLlama 값과 이 비율 안이면 맞는 것으로 본다
+# DefiLlama에서 이 프로젝트 체인을 찾을 이름 (앞에서부터 시도). 체인 페이지 링크에는 첫 번째를 쓴다
+LLAMA_CHAIN_KEYS = _fc.get("defillama_chain_keys") or [NAME]
+# 체인(가스) 수수료를 읽을 DefiLlama 프로토콜 이름 (/summary/fees/<이 값>)
+LLAMA_CHAIN_FEES_PROTOCOL = _fc.get("defillama_chain_fees_protocol") or NAME.lower()
 
 
 def _query_term(k):

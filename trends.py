@@ -132,7 +132,7 @@ TWEET_PARAMS = {
     # note_tweet: Premium 계정의 긴 글 전문 (없으면 text는 앞부분만 잘려 옴)
     "tweet.fields": "public_metrics,created_at,lang,author_id,attachments,note_tweet,referenced_tweets",
     "expansions": "author_id,attachments.media_keys",
-    "user.fields": "username,name,verified,public_metrics",
+    "user.fields": "username,name,verified,public_metrics,created_at",  # created_at: 계정 생성일 (팩트체크)
     "media.fields": "type,url,variants,preview_image_url",
 }
 
@@ -156,6 +156,7 @@ def parse_tweets(data):
             "id": t["id"],
             "text": (t.get("note_tweet") or {}).get("text") or t["text"],
             "author": u.get("username", "?"),
+            "author_created": u.get("created_at"),
             "followers": u.get("public_metrics", {}).get("followers_count", 0),
             "likes": m.get("like_count", 0),
             "reposts": m.get("retweet_count", 0) + m.get("quote_count", 0),
@@ -217,6 +218,7 @@ X에서 모은 {project.NAME} 관련 글 후보 중 공지방에 올릴 만한 �
   단, 실제로 해킹·익스플로잇·자금 손실이 일어났다는 사고 소식은 고를 수 있습니다
 
 같은 소식을 다룬 글이 여러 개면 가장 원본(발표 당사자)에 가까운 글 하나만 고릅니다.
+만든 지 얼마 안 된 일반 계정(새 계정)의 수치 글은 더 엄격하게 봅니다. 공식·티어 1 계정 글을 먼저 고릅니다.
 기준에 맞는 글이 적으면 적게, 없으면 items를 비웁니다. 억지로 채우지 않습니다.
 각 글을 한국어 1~2문장으로 요약합니다 (summary_ko, 에디터가 훑어보기용)."""
 
@@ -225,6 +227,10 @@ DRAFT_SYSTEM = f"""당신은 {project.COMMUNITY} 텔레그램 공지 채널 '{pr
 - 제목 → 본문 → 레퍼런스 링크(해당 글의 URL) 순서이며, 푸터는 쓰지 않습니다 (자동으로 붙음).
 - 이미지 속 글자·표·차트 내용과 인용 원문까지 읽고, 스타일 가이드의 분량대로 간결하게 핵심만 담습니다.
 - 원문에 없는 사실은 추가하지 말고, 확인되지 않은 주장은 그렇다고 밝힙니다.
+- 글마다 주어진 '검증 결과'를 따릅니다. 쓰면 안 되는 수치와 그 수치에 기댄 비교·순위 문장은 쓰지 않습니다.
+- 데이터 출처 줄(*Data source: ...)과 검증 이야기는 쓰지 않습니다 (봇이 따로 붙이고 따로 알림).
+- 쓸 수 있는 수치를 빼고 나면 전할 소식이 남지 않으면 draft는 비우고 skip에 이유를 한 줄로 씁니다.
+  그렇지 않으면 skip은 빈 문자열입니다.
 
 <style_guide>
 {STYLE}
@@ -392,15 +398,18 @@ def draft_title(draft):
 
 def select(candidates, history=(), best_one=BEST_ONE):
     """1단계: 글 텍스트만 보고 Top N을 고른다 (이미지를 안 넣어 저렴)."""
+    import factcheck
+
     listing = "\n\n".join(
-        f"[{i}] @{p['author']} (팔로워 {p['followers']:,}) "
+        f"[{i}] {factcheck.describe_account(p)} (팔로워 {p['followers']:,}) "
         f"❤️{p['likes']} 🔁{p['reposts']} 💬{p['replies']} 👁{p['views']}"
         f"{' [' + p['media'] + ' 첨부]' if p['media'] else ''}\n{p['url']}\n{p['text']}"
         for i, p in enumerate(candidates)
     )
     content = f"지난 {WINDOW_HOURS}시간 X 후보 글:\n\n{listing}"
     if history:
-        recent = "\n".join(dict.fromkeys(f"- {h['summary']}" for h in history if h.get("summary")))
+        recent = "\n".join(dict.fromkeys(f"- {h['summary']}" for h in history
+                                          if h.get("summary") and h.get("result", "sent") == "sent"))
         content += ("\n\n최근 3일 동안 이미 보낸 소식 (같은 발표·사건·수치를 다룬 글은 "
                     "눈에 띄는 새 진전이 없으면 고르지 마세요. 같은 소식의 리마인더·카운트다운·"
                     f"재공유·번역도 고르지 않습니다):\n{recent}")
@@ -423,20 +432,35 @@ def select(candidates, history=(), best_one=BEST_ONE):
 
 
 def write_drafts(posts):
-    """2단계: 고른 글만 이미지·인용 원문까지 보여주고 초안을 쓴다."""
-    quoted = fetch_quoted(posts)
+    """2단계: 고른 글의 원출처를 추적하고 수치를 확인한 뒤, 이미지·인용 원문까지 보여주고 초안을 쓴다.
+    {번호: (초안, 검증 메모)}와 {번호: 건너뛴 이유}를 돌려준다."""
+    import factcheck
+
+    chains = factcheck.trace(posts)
+    chain_list = [chains[p["id"]] for p in posts]
+    checks, down = factcheck.check([factcheck.chain_text(c) for c in chain_list],
+                                   [factcheck.chain_images(c) for c in chain_list])
     content = []
-    for i, p in enumerate(posts):
-        q = quoted.get(p["quoted_id"])
-        block = f"[{i}] @{p['author']} {p['url']}\n{p['text']}"
-        if q:
-            block += f"\n\n(이 글이 인용한 원문 — @{q['author']} {q['url']})\n{q['text']}"
-        content.append({"type": "text", "text": block})
-        for url in (p["images"] + (q["images"] if q else []))[:3]:
+    for i, (p, c) in enumerate(zip(posts, chain_list)):
+        content.append({"type": "text", "text": f"[{i}] " + factcheck.chain_text(c)
+                        + "\n\n" + factcheck.verdict_block(checks[i])})
+        for _, url in factcheck.chain_images(c):  # 수치를 뽑을 때 본 이미지와 같은 범위
             content.append({"type": "image", "source": {"type": "url", "url": url}})
-    content.append({"type": "text", "text": "위 글마다 공지 초안을 써 주세요."})
-    items = ask_claude(DRAFT_SYSTEM, content, ["draft"])
-    return {it["index"]: it["draft"] for it in items if 0 <= it["index"] < len(posts)}
+    content.append({"type": "text", "text": "위 글마다 공지 초안을 써 주세요. 레퍼런스 링크는 [번호] 글의 URL입니다."})
+    items = ask_claude(DRAFT_SYSTEM, content, ["draft", "skip"])
+    drafts, skipped = {}, {}
+    for it in items:
+        i = it["index"]
+        if not 0 <= i < len(posts):
+            continue
+        if (it.get("skip") or "").strip() and not (it.get("draft") or "").strip():
+            skipped[i] = it["skip"].strip()
+            continue
+        if not (it.get("draft") or "").strip():
+            continue
+        draft, warn = factcheck.finish(it["draft"], checks[i])
+        drafts[i] = (draft, factcheck.memo([chain_list[i]], checks[i], warn, down))
+    return drafts, skipped
 
 
 # ---------------------------------------------------------------- 초안 미리보기
@@ -485,6 +509,7 @@ def title_entity(draft):
 
 
 URL_ONLY_RE = re.compile(r"(?:https?://\S+\s*)+")
+SOURCE_LINE_RE = re.compile(r"\*?\s*data\s*source\s*:", re.I)  # 맨 아래 "*Data source: DefiLlama"
 
 
 def section_heading_entities(draft):
@@ -513,8 +538,9 @@ def body_quote_entity(draft):
     paras = draft.split("\n\n")
     start = 1 if title_entity(draft) else 0
     end = len(paras)
-    while end > start and URL_ONLY_RE.fullmatch(paras[end - 1].strip()):
-        end -= 1  # 맨 아래 레퍼런스 링크는 인용 밖에 둔다
+    while end > start and (URL_ONLY_RE.fullmatch(paras[end - 1].strip())
+                           or SOURCE_LINE_RE.match(paras[end - 1].strip())):
+        end -= 1  # 맨 아래 레퍼런스 링크와 데이터 출처 줄은 인용 밖에 둔다
     if end <= start:
         return []
     before = "\n\n".join(paras[:start]) + ("\n\n" if start else "")
@@ -557,7 +583,8 @@ def send_media(p, caption=None):
 
 
 def send_draft(draft, p, footer):
-    """초안 미리보기를 보낸다. 공지방에 올라갈 모습 그대로이고, 끝에 게시 버튼이 붙는다."""
+    """초안 미리보기를 보낸다. 공지방에 올라갈 모습 그대로이고, 끝에 게시 버튼이 붙는다.
+    버튼이 달린 메시지 번호를 돌려준다."""
     body = compose(draft, footer)
     has_media = bool(p["photos"] or p["video_urls"])
     # 텔레그램 사진·영상 설명은 1024자까지라, 짧으면 미디어+설명 한 개로 보낸다
@@ -565,15 +592,14 @@ def send_draft(draft, p, footer):
         if len(p["photos"]) > 1 and not p["video_urls"]:  # 앨범에는 버튼을 못 붙여 따로 보낸다
             ids = send_media(p, caption=body)
             if ids:
-                tg("sendMessage", chat_id=TG_ADMIN_ID, text="⬆️ 위 초안을 공지방에 올릴까요?",
-                   reply_markup=publish_buttons(ids))
-                return
+                return tg("sendMessage", chat_id=TG_ADMIN_ID, text="⬆️ 위 초안을 공지방에 올릴까요?",
+                          reply_markup=publish_buttons(ids))["message_id"]
         else:
             sent = send_media(p, caption=body)
             if sent:
                 tg("editMessageReplyMarkup", chat_id=TG_ADMIN_ID, message_id=sent[0],
                    reply_markup=publish_buttons(sent))
-                return
+                return sent[0]
     # 설명이 길거나 미디어가 없으면: 미디어(있으면) → 본문 순서로 보낸다
     ids = send_media(p) if has_media else []
     if has_media and not ids:
@@ -583,6 +609,7 @@ def send_draft(draft, p, footer):
     ids.append(msg["message_id"])
     tg("editMessageReplyMarkup", chat_id=TG_ADMIN_ID, message_id=msg["message_id"],
        reply_markup=publish_buttons(ids))
+    return msg["message_id"]  # 검증 메모를 이 메시지에 답장으로 붙인다
 
 
 # ---------------------------------------------------------------- 메인
@@ -601,29 +628,30 @@ def main():
         fresh = drop_seen(posts, log)
         print(f"이미 보낸 글 {len(posts) - len(fresh)}개 제외 (계정 추적·DM 기록 {len(log) - len(history)}건 포함)")
         candidates = sorted(fresh, key=score, reverse=True)[:CANDIDATES]
-        selected, blocked = gate_ecosystem(select(candidates, log)) if candidates else ([], set())
-        rest = [p for p in candidates if p["id"] not in blocked]
-        if rest and not selected and not BEST_ONE:
-            # 엄격한 기준에 맞는 1차 소식이 없으면, 그나마 제일 볼만한 1건을 대신 보낸다
-            print("기준에 맞는 소식 없음 → 제일 볼만한 1건으로 대체")
-            selected, _ = gate_ecosystem(select(rest, log, best_one=True))
-        drafts = write_drafts([p for _, p in selected]) if selected else {}
+        # 기준에 맞는 소식이 없으면 억지로 1건을 고르지 않는다 ("새 소식 없음").
+        # 관리자가 직접 돌리는 "제일 볼만한 1건"(best_one) 실행은 그대로 있다.
+        selected, _ = gate_ecosystem(select(candidates, log)) if candidates else ([], set())
+        drafts, skipped = write_drafts([p for _, p in selected]) if selected else ({}, {})
     except Exception as e:
         tg_send(f"⚠️ {project.NAME} 트렌드 리포트 실패 ({now})\n\n{str(e)[:800]}")
         raise
 
     # 요약 목록 없이 소식별 초안 미리보기만 보낸다
     picked = [(drafts[i], p) for i, (summary, p) in enumerate(selected) if drafts.get(i)]
-    for summary, p in selected:
-        print(f"  - {summary} ({p['url']})")
+    for i, (summary, p) in enumerate(selected):
+        print(f"  - {summary} ({p['url']})" + (f" → 건너뜀: {skipped[i]}" if i in skipped else ""))
     if not picked:  # 리포트가 돌았다는 것만 짧게 알린다
-        tg_send(f"📭 {project.NAME} 트렌드 ({now}): 새 소식 없음")
+        extra = f"\n(고른 글 {len(skipped)}개는 출처·수치 확인을 통과한 내용이 없어 건너뜀)" if skipped else ""
+        tg_send(f"📭 {project.NAME} 트렌드 ({now}): 새 소식 없음{extra}")
     footer = load_footer() if picked else None
-    results = {}  # 초안별 전송 결과 (history.json에 남겨 로그 없이도 확인할 수 있게)
-    for draft, p in picked:
+    # 초안별 전송 결과 (history.json에 남겨 로그 없이도 확인할 수 있게)
+    results = {p["id"]: f"skipped: {skipped[i][:150]}" for i, (_, p) in enumerate(selected) if i in skipped}
+    for (draft, note), p in picked:
         try:
-            send_draft(draft, p, footer)
+            msg_id = send_draft(draft, p, footer)
             results[p["id"]] = "sent"
+            import factcheck
+            factcheck.send_memo(note, reply_to=msg_id)
         except Exception as e:
             print(f"  ✗ 초안 전송 실패: {e}")
             results[p["id"]] = f"error: {str(e)[:200]}"
@@ -636,4 +664,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # factcheck.py가 "trends"로 불러 쓰므로, 같은 모듈 하나로 돌게 이름으로 다시 불러 실행한다
+    import trends as _trends
+    _trends.main()
