@@ -554,6 +554,19 @@ def status_report():
         lines.append("• X 게시 키 4개 ✅" if not missing else f"• X 게시 키 없음 ❌: {', '.join(missing)}")
     else:
         lines.append("• X 게시: 꺼짐 (project.json의 x_posting), 게시 키 필요 없음")
+    # 팩트체크가 DefiLlama 값을 읽을 수 있는지 (못 읽으면 확인할 수치를 초안에서 뺀다)
+    try:
+        import factcheck
+
+        value, err = factcheck.llama_probe()
+        if value:
+            lines.append(f"• DefiLlama: {project.NAME} 30일 앱 수수료 {factcheck.fmt_usd(value)} 읽음 ✅")
+        elif err:
+            lines.append(f"• DefiLlama 접속 실패 ❌: 수치 확인을 못 해 초안에서 수치를 뺍니다 ({err[:100]})")
+        else:
+            lines.append("• DefiLlama에서 체인을 못 찾음 ❌: project.json의 fact_check.defillama_chain_keys를 확인해 주세요")
+    except Exception as e:
+        lines.append(f"• DefiLlama 확인 실패 ({str(e)[:100]})")
     return "\n".join(lines)
 
 
@@ -858,7 +871,8 @@ def watch_accounts():
                     continue
                 try:
                     records = writer.handle({}, f"https://x.com/{name}/status/{t['id']}", "",
-                                            label=f"📡 @{name} 새 글 — 공지 초안을 쓰는 중입니다...")
+                                            label=f"📡 @{name} 새 글 — 출처·수치를 확인하고 초안을 쓰는 중입니다...",
+                                            allow_skip=True)
                     add_sent(state, records)
                     log += records or []
                     changed = True

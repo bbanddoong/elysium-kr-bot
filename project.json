@@ -10,11 +10,22 @@
 
   "related_keywords": ["Elysium", "$KNTQ", "Kinetiq"],
 
-  "watch_accounts": ["Kinetiq_xyz", "0xOmnia", "chiefkeith1000"],
+  "watch_accounts": ["Enter_Elysium", "Kinetiq_xyz", "0xOmnia", "chiefkeith1000"],
   "watch_tg_channels": [],
 
   "ecosystem_shoutout_account": "0xOmnia",
   "ecosystem_shoutout_days": 7,
+
+  "fact_check": {
+    "_설명": "tier1_accounts는 수치를 그대로 가져와도 되는 리서치사·크립토 미디어 계정, official_accounts는 공식 계정입니다. 자유롭게 고쳐 쓰세요.",
+    "tier1_accounts": ["DefiLlama", "MessariCrypto", "TheBlock__", "Blockworks_", "CoinDesk", "Cointelegraph",
+                       "tokenterminal", "artemis__xyz", "KaikoData", "glassnode", "Delphi_Digital", "nansen_ai"],
+    "official_accounts": ["Enter_Elysium", "Kinetiq_xyz", "0xOmnia", "chiefkeith1000"],
+    "new_account_days": 180,
+    "tolerance": 0.10,
+    "defillama_chain_keys": ["Elysium", "elysium-kinetiq"],
+    "defillama_chain_fees_protocol": "elysium"
+  },
 
   "x_posting": false,
 
