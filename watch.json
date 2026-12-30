@@ -2,9 +2,9 @@
  "Kinetiq_xyz:uid": "1839015175782813697",
  "Kinetiq_xyz": "2137579307941990834",
  "0xOmnia:uid": "1380935034",
- "0xOmnia": "2138289222096167334",
+ "0xOmnia": "2138407236305096933",
  "heartbeat": {
-  "at": "2026-12-30T22:43:32Z",
+  "at": "2026-12-30T22:54:00Z",
   "offset": null,
   "updates_seen": 0,
   "since": "2026-12-30T22:13:06Z"
@@ -70,6 +70,13 @@
    "url": "https://x.com/Enter_Elysium/status/2138284388798300565",
    "summary": "Elysium Precompiles \ud574\ucee4\ud1a4, \ucc38\uac00 \uc2e0\uccad 600\uba85 \ub3cc\ud30c",
    "ts": 1798642812.0270638
+  },
+  {
+   "id": "2138407236305096933",
+   "quoted_id": "2138267028167467154",
+   "url": "https://x.com/0xOmnia/status/2138407236305096933",
+   "summary": "Anthropic\uc744 AI \uc5c5\uacc4\uc758 Alameda Research\uc640 \uc5f0\uacb0 \uc9d3\uc9c0 \uc54a\uae30\uac00 \uc810\uc810 \uc5b4\ub824\uc6cc\uc9c0\uace0 \uc788\uc2b5\ub2c8\ub2e4.",
+   "ts": 1798671240.0663688
   }
  ],
  "skipped": [
