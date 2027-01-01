@@ -4,10 +4,10 @@
  "0xOmnia:uid": "1380935034",
  "0xOmnia": "2138551394227356008",
  "heartbeat": {
-  "at": "2027-01-01T01:48:08Z",
+  "at": "2027-01-01T01:53:35Z",
   "offset": null,
   "updates_seen": 0,
-  "since": "2027-01-01T00:58:12Z"
+  "since": "2027-01-01T01:53:33Z"
  },
  "errors": [
   "01-01 01:17 getUpdates: Telegram getUpdates \uc2e4\ud328: Bad Gateway"
