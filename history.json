@@ -1,0 +1,50 @@
+[
+ {
+  "id": "2138169471223173418",
+  "quoted_id": null,
+  "url": "https://x.com/HyperWireHQ/status/2138169471223173418",
+  "summary": "12월 29일 Elysium DEX 거래량이 전일 대비 39.5% 늘어 1,553만 달러를 기록했습니다. 증가분의 약 절반은 Metric V1(151% 증가, 369만 달러)이 차지했고, HERMES도 232% 늘어 139만 달러를 기록했습니다(DefiLlama 기준).",
+  "ts": 1798632079.634804,
+  "result": "sent"
+ },
+ {
+  "id": "2138449526679835046",
+  "quoted_id": "2138311670191833091",
+  "url": "https://x.com/aerochinese/status/2138449526679835046",
+  "summary": "Aero가 Flight Log 2026에 Elysium 데이터를 추가했습니다. Aero는 Elysium 출시 첫날부터 운영해 체인 내 1위 거래소가 됐고, 11월 9일~12월 30일 누적 거래량 2.1억 달러 이상, sAERO 스테이커 분배 수익 19.5만 달러 이상을 기록했습니다.",
+  "ts": 1798693523.100084,
+  "result": "sent"
+ },
+ {
+  "id": "2138689835611349131",
+  "quoted_id": null,
+  "url": "https://x.com/DennisFurrer/status/2138689835611349131",
+  "summary": "Elysium용 PvP 무기한 선물 트레이딩 앱 'Arena'가 공개됐습니다. 누구에게나 1:1 대결 신청, 대결별 펀딩 옵션, 실시간 관전, 대결 리플레이와 연습 모드를 지원합니다.",
+  "ts": 1798758687.699216,
+  "result": "sent"
+ },
+ {
+  "id": "2138862787438797185",
+  "quoted_id": null,
+  "url": "https://x.com/lbbhian/status/2138862787438797185",
+  "summary": "'HAPPY ELYSIUM RELEASE YEAR'라는 짧은 새해 축하 문구와 동영상만 있는 글로, 구체적인 발표나 새 사실은 없습니다. 후보 중 반응이 가장 컸지만 블록체인 Elysium이 아닌 동명의 음악·콘텐츠 이야기일 수 있어 확인이 필요합니다.",
+  "ts": 1798783286.796103,
+  "result": "sent"
+ },
+ {
+  "id": "2139057372278804819",
+  "quoted_id": null,
+  "url": "https://x.com/KasanaWeb3/status/2139057372278804819",
+  "summary": "12월 퍼프 DEX 토큰의 바이백 대비 언락 규모를 비교한 분석 스레드입니다. Kinetiq($KNTQ)은 55.5만 개(10.8만 달러)를 바이백했지만, 월간 팀·투자자 언락으로 1,290만 개(251만 달러)가 새로 풀려 공급이 2.62% 늘었고, 공급 증가 속도가 바이백의 23배로 집계됐습니다.",
+  "ts": 1798845390.786386,
+  "result": "sent"
+ },
+ {
+  "id": "2139293448343863385",
+  "quoted_id": null,
+  "url": "https://x.com/JimmyYu_HL/status/2139293448343863385",
+  "summary": "Hyperliquid 측이 공식 인증한 것으로 보이는 2026 생태계 전체 지도를 중국어로 항목별로 정리한 글입니다. HyperEVM 네이티브 DeFi 프로토콜 가운데 하나로 Kinetiq(@kinetiq_xyz)이 포함됐습니다. 원본 발표가 아닌 제3자 정리글이지만, 후보 중 그나마 가장 참고할 만합니다.",
+  "ts": 1798891254.840801,
+  "result": "sent"
+ }
+]
